@@ -65,9 +65,72 @@ body #root :is(.action.primary,button.primary){background:var(--accent);color:va
 }
 @media(max-width:1180px){#mc.years{grid-template-columns:1fr}}
 @media(max-width:780px){#root .folioTop{height:68px}#root .folioTop .er{font-size:18px}#root .folioTop div:first-child{display:none}#vista{grid-template-columns:1fr}#vista>div{padding:38px 6vw 0}#root #vista h1{font-size:clamp(44px,11vw,68px)}#vista svg{width:95%;margin:-3vw 0 0 auto;pointer-events:none}#vista footer{gap:16px;margin-top:18px}#vista a:first-child{padding:14px}#root #courses{margin-top:26px}}
+</style><style>
+#mast{background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:5}
+#mast .upper{padding:0 5vw;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+#mast a{text-decoration:none;color:inherit}
+#mast .wordmark{display:flex;gap:10px;align-items:center;font:bold 22px Arial;letter-spacing:-1px}
+.wordmark svg{width:32px}
+.subjects,.quick{display:flex;align-items:center;gap:6px}
+#mast .subjects a{padding:11px 16px;font:600 15px Arial;border-radius:7px}
+#mast .subjects a:hover,#mast .quick>*:hover{background:var(--tint)}
+#mast .subjects a[aria-current]{background:var(--ink);color:var(--bg)}
+#mast .quick>*{padding:0;display:grid;place-items:center;width:40px;height:40px;color:var(--ink);border:1px solid var(--line);background:transparent;border-radius:50%;margin:0}
+.quick svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#strip{display:flex;align-items:center;background:#103e33;padding:0 3vw}
+.landing #strip,body[data-subject=home] #strip,#root .folioTop{display:none}
+#strip #nav{display:flex;align-items:stretch;margin:auto;min-width:0;overflow-x:auto;scrollbar-width:none;gap:3px;padding:0;flex-direction:row;flex-wrap:nowrap}
+#strip #nav::-webkit-scrollbar{display:none}
+#strip #nav small,#strip #nav svg{display:none}
+#strip #nav a{display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#eef6e9;border:0;border-radius:0;padding:0 13px;height:54px;margin:0;font:500 14px Arial;flex:none;position:relative}
+#strip #nav a:hover{background:#ffffff14}
+#strip #nav a.active{background:#ffffff0e;color:#ffd09b;box-shadow:inset 0 -3px #ffbc7e;font-weight:700}
+#strip button{margin:0;flex:none;padding:0;width:32px;height:40px;border:0;color:white;background:transparent;font:28px Arial}
+#strip button:disabled{opacity:.25}
+#strip:not(.wide) button{display:none}
+body:not(.landing)>main{margin:0;padding:0;width:100%;max-width:none}
+body:not(.landing)>main>article#root{width:92%;max-width:1440px;padding:32px 0 70px;margin:auto}
+#root #mac{max-width:1320px}
+#root #mc.paper{display:block;max-width:1120px;margin:auto}
+#mac:has(.paper)>h1{max-width:1120px;margin:0 auto 20px}
+#root #mc.paper .steps{position:static;margin:12px 0;padding:14px 20px}
+#root #mc.paper .tiles{display:flex;gap:8px;flex-wrap:wrap}
+#root #mc.paper .tile{flex:1;white-space:nowrap}
+#root #mc.paper .card{padding:clamp(16px,2.4vw,38px)}
+#root #mc.paper select{margin:0 12px}
+#root #mc.paper .steps progress{margin:6px 0}
+#root #mc.years{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+#root #mc.years .card{padding:clamp(18px,2vw,32px)}
+#root #mc.years .card h2{font-size:clamp(24px,2.25vw,38px)}
+#root #mc.years .card:nth-of-type(n+4){border-top-color:#62927a}
+@media(max-width:950px){
+#mast .upper{flex-wrap:wrap;gap:6px;padding:12px 4vw 9px}
+#mast .subjects{order:3;width:100%;justify-content:center}
+#mast .subjects a{flex:1;text-align:center;font-size:clamp(12px,2.7vw,15px);padding:10px 2px}
+#strip{padding:0}
+#strip #nav a{height:46px;padding:0 11px}
+#root #mc.years{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+#mast .wordmark{font-size:18px;gap:6px}
+.wordmark svg{width:24px}
+#mast .quick>*{width:34px;height:34px}
+#root #mc.years{grid-template-columns:1fr;gap:14px}
+body:not(.landing)>main>article#root{padding-top:22px}
+#root #mc.paper select{margin:5px 0;display:block;width:100%}
+#root #mc.paper .steps{padding:10px}
+#root #mc.paper .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#root #mc.paper .tile{min-width:0;padding:8px 2px;font-size:13px}
+}
 </style></head><body>
-<aside><a class="brand" href="#hjem"><span class="mark" aria-hidden="true">E</span> Eksamensrom</a><label class="course" for="subject">Velg fag<select id="subject"><option value="hjem">Felles studieoversikt</option><option value="oversikt">Budsjettering</option><option value="stat-exams">Statistikk · ØKA120</option><option value="macro-exams">Makroøkonomi</option></select></label><a class="room-search" href="#sok">Søk i alle fag</a><nav id="nav"></nav><div class="foot"><button id="theme">Lys / mørk modus</button></div></aside>
-<main><header><span><strong id="crumb">Oversikt</strong></span><div class="top-actions"><button type="button" data-calculator aria-haspopup="dialog">Kalkulator</button></div></header><article id="root"></article></main><script src="grade.js?v=16"></script><script src="rounding.js?v=15"></script><script src="library.js"></script><script src="fag.js"></script><script src="lab.js?v=15"></script><script src="exam.js?v=16"></script><script src="ordin.js"></script><script src="konte.js"></script><script src="paperfiles.js"></script><script src="fullpapers.js?v=16"></script><script src="course-index.js"></script><script src="stat-engine.js?v=13"></script><script src="stat-tutor.js?v=12"></script><script src="stat-sim.js?v=16"></script><script src="stat-lab.js"></script><script src="room-resources.js?v=7"></script><script src="graphs.js"></script><script src="macro.js?v=20"></script><script src="room.js?v=17"></script><script src="app.js?v=15"></script><script src="calculator.js?v=10"></script><template id="new-home"><section id="vista"><div><small>Økonomi · Eksamensrom</small><h1>Hva vil du<br>øve på i dag?</h1><p>Velg et fag, løs tidligere eksamensoppgaver eller test deg selv med tidtaking.</p><footer><a href="#fag">Velg fag　↓</a><a href="#macro-exams">Makroeksamen ↗</a></footer></div>
+<div id="mast">
+<div class="upper">
+<a class="wordmark" href="#hjem"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" d="M1 1L16 5V31L1 26ZM20 5L35 1V26L20 31Z"/></svg>Eksamensrom</a>
+<div class="subjects" role="navigation" aria-label="Fag"><a href="#macro-exams" data-course="macro">Makroøkonomi</a><a href="#oversikt" data-course="budget">Budsjettering</a><a href="#stat-exams" data-course="stat">Statistikk</a></div>
+<div class="quick"><a href="#sok" aria-label="Søk i alle fag" title="Søk i alle fag"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></a><button type="button" data-calculator aria-label="Kalkulator" title="Kalkulator" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h1m3 0h1m3 0h.1M8 17h1m3 0h1m3 0h.1"/></svg></button><button id="theme" aria-label="Bytt fargetema" title="Lys eller mørk modus"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button></div></div>
+<div id="strip"><button id="prevTab" aria-label="Bla til venstre">‹</button><nav aria-label="Fagmeny" id="nav" style="position:relative"></nav><button id="nextTab" aria-label="Bla til høyre">›</button></div>
+<div hidden><select id="subject"><option value="hjem">Felles studieoversikt</option><option value="oversikt">Budsjettering</option><option value="stat-exams">Statistikk · ØKA120</option><option value="macro-exams">Makroøkonomi</option></select><strong id="crumb"></strong></div></div>
+<main><article id="root"></article></main><script src="grade.js?v=16"></script><script src="rounding.js?v=15"></script><script src="library.js"></script><script src="fag.js"></script><script src="lab.js?v=15"></script><script src="exam.js?v=16"></script><script src="ordin.js"></script><script src="konte.js"></script><script src="paperfiles.js"></script><script src="fullpapers.js?v=16"></script><script src="course-index.js"></script><script src="stat-engine.js?v=13"></script><script src="stat-tutor.js?v=12"></script><script src="stat-sim.js?v=16"></script><script src="stat-lab.js"></script><script src="room-resources.js?v=7"></script><script src="graphs.js"></script><script src="macro.js?v=20"></script><script src="room.js?v=17"></script><script src="app.js?v=15"></script><script src="calculator.js?v=10"></script><template id="new-home"><section id="vista"><div><small>Økonomi · Eksamensrom</small><h1>Hva vil du<br>øve på i dag?</h1><p>Velg et fag, løs tidligere eksamensoppgaver eller test deg selv med tidtaking.</p><footer><a href="#fag">Velg fag　↓</a><a href="#macro-exams">Makroeksamen ↗</a></footer></div>
 <svg viewBox="0 0 720 490" aria-hidden="true"><defs><path id="fir" d="M0-135L-20-81H-12L-32-40H-21L-44 0H44L21-40H32L12-81H20Z"/><pattern id="lines" width="20" height="9" patternUnits="userSpaceOnUse"><path d="M0 8H20" stroke="#b5c3ae"/></pattern></defs>
 <circle cx="456" cy="164" r="114" fill="#f8b171"/><path fill="#b9ccb7" d="M60 316L240 157L308 201L402 117L555 238L720 91V400Z"/><path fill="#829f8d" d="M0 350L239 205L325 256L463 195L518 216L720 117V400Z"/>
 <path fill="#b7d1be" d="M24 312L720 237V435H10Z"/><use href="#fir" transform="translate(0 327) scale(0.3)" fill="#608677"/><use href="#fir" transform="translate(22 325.3) scale(0.7545454545454545)" fill="#406e60"/><use href="#fir" transform="translate(44 323.6) scale(1.209090909090909)" fill="#244e45"/><use href="#fir" transform="translate(66 321.9) scale(0.7090909090909091)" fill="#608677"/><use href="#fir" transform="translate(88 320.2) scale(1.1636363636363636)" fill="#406e60"/><use href="#fir" transform="translate(110 318.5) scale(0.6636363636363636)" fill="#244e45"/><use href="#fir" transform="translate(132 316.8) scale(1.1181818181818182)" fill="#608677"/><use href="#fir" transform="translate(154 315.1) scale(0.6181818181818182)" fill="#406e60"/><use href="#fir" transform="translate(176 313.4) scale(1.0727272727272728)" fill="#244e45"/><use href="#fir" transform="translate(198 311.7) scale(0.5727272727272728)" fill="#608677"/><use href="#fir" transform="translate(220 310) scale(1.0272727272727273)" fill="#406e60"/><use href="#fir" transform="translate(242 308.3) scale(0.5272727272727272)" fill="#244e45"/><use href="#fir" transform="translate(264 306.6) scale(0.9818181818181817)" fill="#608677"/><use href="#fir" transform="translate(286 304.9) scale(0.4818181818181818)" fill="#406e60"/><use href="#fir" transform="translate(308 303.2) scale(0.9363636363636363)" fill="#244e45"/><use href="#fir" transform="translate(330 301.5) scale(0.43636363636363634)" fill="#608677"/><use href="#fir" transform="translate(352 299.8) scale(0.8909090909090909)" fill="#406e60"/><use href="#fir" transform="translate(374 298.1) scale(0.3909090909090909)" fill="#244e45"/><use href="#fir" transform="translate(396 296.4) scale(0.8454545454545455)" fill="#608677"/><use href="#fir" transform="translate(418 294.7) scale(0.34545454545454546)" fill="#406e60"/><use href="#fir" transform="translate(440 293) scale(0.8)" fill="#244e45"/><use href="#fir" transform="translate(462 291.3) scale(0.3)" fill="#608677"/><use href="#fir" transform="translate(484 289.6) scale(0.7545454545454545)" fill="#406e60"/><use href="#fir" transform="translate(506 287.9) scale(1.209090909090909)" fill="#244e45"/><use href="#fir" transform="translate(528 286.2) scale(0.7090909090909091)" fill="#608677"/><use href="#fir" transform="translate(550 284.5) scale(1.1636363636363636)" fill="#406e60"/><use href="#fir" transform="translate(572 282.8) scale(0.6636363636363636)" fill="#244e45"/><use href="#fir" transform="translate(594 281.1) scale(1.1181818181818182)" fill="#608677"/><use href="#fir" transform="translate(616 279.4) scale(0.6181818181818182)" fill="#406e60"/><use href="#fir" transform="translate(638 277.7) scale(1.0727272727272728)" fill="#244e45"/><use href="#fir" transform="translate(660 276) scale(0.5727272727272728)" fill="#608677"/><use href="#fir" transform="translate(682 274.3) scale(1.0272727272727273)" fill="#406e60"/><use href="#fir" transform="translate(704 272.6) scale(0.5272727272727272)" fill="#244e45"/><use href="#fir" transform="translate(726 270.9) scale(0.9818181818181817)" fill="#608677"/>
@@ -78,7 +141,29 @@ body #root :is(.action.primary,button.primary){background:var(--accent);color:va
 <g transform="translate(88 299) rotate(6)"><rect width="160" height="82" fill="#feeacc"/><path d="M0 0H170V12H10V30H170V43H-11V71H168V83H-20V30H0" fill="#234f45"/><path d="M-10 40H166V70H-10Z" fill="#ffcc86"/><path d="M4 54H80" stroke="#b65b36" stroke-width="4"/></g>
 <g transform="translate(116 209)"><path d="M78 22C150 4 122 77 75 62" fill="none" stroke="#e7a05e" stroke-width="13"/><path d="M0 0H90Q89 98 68 98H22Q2 93 0 0" fill="#fcbd7b"/><ellipse cx="45" rx="45" ry="10" fill="#ffdfac"/><ellipse cx="45" cy="2" rx="37" ry="6" fill="#573425"/><path d="M35-18Q18-38 36-57T35-86M58-20Q40-37 59-59" stroke="#fff9df" stroke-width="5" fill="none" stroke-linecap="round"/></g>
 <g transform="translate(355 397) rotate(-10) skewX(-35)"><path fill="#214639" d="M-10 5H285V123H-10Z"/><path fill="#fff5d9" d="M0 0Q66-14 135 2Q204-14 275 0V111Q203 97 135 114Q68 98 0 111Z"/><path d="M135 2V114" stroke="#cead7c" stroke-width="3"/><path fill="url(#lines)" d="M17 14H119V90H17ZM152 14H260V90H152Z"/><path stroke="#c96438" d="M232-10L198 97" stroke-width="9"/></g></svg></section></template><script>
+const tabsBar=document.getElementById('nav'),stripBar=document.getElementById('strip')
+const backTab=document.getElementById('prevTab'),forwardTab=document.getElementById('nextTab')
+function arrows(){
+ backTab.disabled=tabsBar.scrollLeft<2
+ forwardTab.disabled=tabsBar.scrollLeft+tabsBar.clientWidth>=tabsBar.scrollWidth-2
+}
+function alignTabs(){
+ stripBar.classList.remove('wide')
+ stripBar.classList.toggle('wide',tabsBar.scrollWidth>tabsBar.clientWidth+1)
+ const current=tabsBar.querySelector('.active')
+ tabsBar.scrollLeft=current?current.offsetLeft-tabsBar.offsetLeft-(tabsBar.clientWidth-current.offsetWidth)/2:0
+ arrows()
+}
+tabsBar.addEventListener('scroll',arrows)
+backTab.onclick=()=>tabsBar.scrollBy({left:-tabsBar.clientWidth*.72,behavior:'smooth'})
+forwardTab.onclick=()=>tabsBar.scrollBy({left:tabsBar.clientWidth*.72,behavior:'smooth'})
+window.addEventListener('resize',alignTabs)
 function layoutStudy(){
+ document.querySelectorAll('[data-course]').forEach(a=>{
+ if(a.dataset.course===document.body.dataset.subject)a.setAttribute('aria-current','page')
+ else a.removeAttribute('aria-current')
+ })
+ requestAnimationFrame(alignTabs)
  const home=document.querySelector('.intro')
  if(home){
  home.replaceWith(document.querySelector('#new-home').content.cloneNode(true))

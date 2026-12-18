@@ -1,0 +1,20 @@
+:root{--brand:#284cbd;--bg:#f5f7fb;--tint:#edf1ff}
+body.landing .intro{background:var(--tint);padding:4%;margin:28px 0 42px;border-radius:28px}
+body.landing .intro h1{font-size:clamp(3rem,6vw,6rem)}
+#mac .steps{margin:22px 0;padding:18px 22px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.steps .line,.tiles{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.steps progress{width:100%;height:9px;margin:14px 0;accent-color:#13946e}
+.steps .tiles{justify-content:start;gap:7px;margin-bottom:14px}
+#mac .tile{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:9px;min-width:40px;text-decoration:none;text-align:center;font-weight:650;border-radius:9px}
+#mac .done{color:#09543e;background:#cbf3e2}
+#mac .tile[aria-current],#mac .tile:hover{outline:2px solid var(--brand);outline-offset:1px}
+#mac #flag[aria-pressed=true]{color:#744000;background:#ffe3a3}
+#mac #clock{font-variant-numeric:tabular-nums;font-weight:bold;color:var(--brand)}
+#mac .card{border-radius:18px;padding:clamp(16px,3vw,34px)}
+#mac textarea{font-size:17px;line-height:1.65;min-height:185px;padding:16px}
+#mac h3{line-height:1.45}
+#mac #saved{display:block;min-height:24px}
+#mac select{max-width:100%}
+#mac a[hidden]{display:none}
+#mac .mbar{flex-wrap:wrap;gap:12px}
+@media(max-width:600px){#mac .steps{padding:12px}#mac .tile{min-width:36px;padding:7px}#mac h1{font-size:1.65rem}body.landing .intro{padding:22px 16px}body.landing .intro>div>div{flex-wrap:wrap;gap:14px}}

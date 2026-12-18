@@ -59,20 +59,82 @@ Dyrere strøm senker autonomt konsum zC. Vis og forklar den nye konjunktursituas
 Se i stedet på høyere strømkostnader for bedriftene. Hva gjør økt zπ med rente, BNP og inflasjon?|PK flytter opp og RR opp fordi banken reagerer på prispress. Renta stiger og BNP faller langs IS. Lavere aktivitet demper det direkte prispresset. Sensorveiledningen ber deg drøfte de to motvirkende effektene og omtaler nettoeffekten som usikker. Med de valgte parameterne i grafen stiger inflasjonen.|cost
 Vis hvordan en økning i G påvirker økonomien.|Økt offentlig etterspørsel flytter IS til høyre. BNP øker, arbeidsmarkedet blir strammere og inflasjonen stiger langs PK. Sentralbanken hever renta langs RR og demper oppgangen.|up`)
 
-const extra=`Hva er forskjellen på en strøm og en beholdning?|BNP måles over en periode. Kapitalbeholdningen måles på et tidspunkt.
-Hvordan finner du realvekst i BNP?|Sammenlign BNP i faste priser slik at prisendringer ikke teller som økt produksjon.
-Hva er potensielt BNP?|Produksjonen ved normal utnyttelse av arbeidskraft og kapital.
-Hva er produktivitet per time?|Produksjon delt på antall arbeidstimer. Bedre teknologi kan øke den.
-Hva skiller en realinvestering fra en finansinvestering?|Nye maskiner bygger realkapital. Kjøp av aksjer gir et finansielt krav.
-Hva er multiplikatoren i en enkel modell med C = zC + cY og Y = C + I?|1 / (1 − c). Når c = 0,75 gir 1 ekstra i investeringer 4 i økt BNP.
-Hvorfor er inntektsskatt en automatisk stabilisator?|Når inntekten faller, faller skatten automatisk. Disponibel inntekt og konsum faller mindre.
-Hvordan beregnes ledighetsraten?|Antall arbeidsledige delt på arbeidsstyrken, ganger 100. Arbeidsstyrken består av sysselsatte og ledige.
-Hva er reallønn?|Nominell lønn delt på prisnivået. Den måler lønnens kjøpekraft.
-Hva er realrenta når nominell rente er 5 % og forventet inflasjon er 2 %?|Omtrent 3 %. Bruk r ≈ i − πᵉ.
-Når flytter hele IS-kurven seg?|Når etterspørselen ved samme rente endres, for eksempel ved økt G. En renteendring alene gir bevegelse langs IS.
-Hvilke tre funksjoner har penger?|Betalingsmiddel, regneenhet og verdioppbevaring.
-Hva betyr MV = PY?|Pengemengde ganger omløpshastighet er lik prisnivå ganger reelt BNP.
-Hva skjer med krona når eurokursen går fra 11 til 12 NOK per euro?|Krona svekkes. Du trenger flere kroner for å kjøpe én euro.`.split('\n').map(s=>s.split('|'))
+const mocks=['A','B','C']
+years.push(...mocks)
+const label=y=>typeof y==='number'?'Vår '+y:'Øvingssett '+y
+const model=y=>['2025','2024','2023'][mocks.indexOf(y)]
+group('A',1,20,'Konjunkturer og regnskap',trueFalse,`Faktisk BNP går fra 960 til 990 og potensielt BNP fra 1 000 til 1 020. Økonomien er dermed i høykonjunktur.|Galt. Gapet går fra −4 % til −2,94 %. Vi har oppgang, men BNP er fremdeles under potensielt nivå.
+En importert maskin til 12 øker isolert sett BNP med 12 når en norsk bedrift kjøper den.|Galt. I og Q øker begge med 12. Norsk verdiskaping ved eventuell montering må vurderes separat.
+Når prisveksten faller fra 5 til 3 %, blir den gjennomsnittlige handlekurven billigere.|Galt. Prisnivået stiger fortsatt. En kurv til 100 koster først 105 og deretter 108,15.
+En økning i offentlig kjøp gir alltid samme BNP-effekt som et like stort skattekutt.|Galt. Bare andelen c av skattekuttet brukes til konsum i første runde, mens hele kjøpet inngår i etterspørselen.`)
+group('A',2,40,'Eksportfall og finanspolitikk','Y = C + I + G + X − Q, C = 30 + 0,75(Y − T), Q = 0,15Y. I = 60, G = 80, T = 80 og X = 90. Faste priser og ledig kapasitet. Bruk utgangspunktet i a–c. Fra d faller X med 20.',`Utled likevekten og beregn BNP.|Y = 30 + 0,75Y − 60 + 60 + 80 + 90 − 0,15Y. Dermed 0,40Y = 200 og Y = 500.
+Beregn konsum og handelsbalanse. Kontroller BNP med etterspørselskomponentene.|C = 30 + 0,75 · 420 = 345. Q = 75 og NX = 15. Kontroll: 345 + 60 + 80 + 15 = 500.
+Utled eksportmultiplikatoren. Hvorfor er den lavere enn i en lukket økonomi med samme konsumtilbøyelighet?|ΔY = 0,60ΔY + ΔX gir ΔY/ΔX = 2,5. Import lekker ut av hver inntektsrunde. Uten import er multiplikatoren 1/0,25 = 4.
+Beregn ny produksjon og handelsbalanse før tiltak. Hvorfor endres balansen mindre enn eksporten?|ΔY = −20 · 2,5 = −50. Y = 450, Q = 67,5 og NX = 70 − 67,5 = 2,5. Redusert import demper fallet med 7,5.
+Hvor mye må skatten kuttes for å gjenopprette BNP uten endret G? Sammenlign med å bruke G alene.|−0,75ΔT = 20 gir ΔT = −26,67. Med offentlige kjøp holder ΔG = 20. Begge gir Y = 500.
+Staten krever ΔG = ΔT. Finn tiltaket som gjenoppretter BNP, og drøft handelsbalansen.|ΔG − 0,75ΔT = 20 gir ΔG = ΔT = 80. Budsjettbalansen står stille, men NX = 70 − 75 = −5. BNP er tilbake mens eksporten fortsatt er lav.`)
+const framework='Start ved Y = Yⁿ og π = π* med faste inflasjonsforventninger. IS er fallende. PK: π = πᵉ + βg + zπ, der g = (Y − Yⁿ)/Yⁿ. RR: i = zi + d₁(π − π*) + d₂g. Alle helningskoeffisienter er positive.'
+group('A',3,40,'Etterspørsel og kostnadssjokk',framework,`Tegn IS–RR og PK med felles BNP-akse. Utled helningen til RR etter innsetting av PK.|Sett PK inn i RR. Koeffisienten foran g er d₁β + d₂. Med Y på vannrett akse blir helningen (d₁β + d₂)/Yⁿ. Marker likevekten på IS–RR og trekk ned til PK.|base
+Husholdningene blir mer forsiktige. Vis hva som skifter, og forklar virkningen på renta og ledigheten.|Lavere autonomt konsum flytter IS til venstre. Bevegelse ned langs RR og PK gir lavere rente, BNP og inflasjon. Arbeidsledigheten øker. Rentekuttet demper fallet.|down
+Start på nytt. Importerte innsatsvarer blir dyrere. Vis effekten av høyere zπ i begge diagrammene.|PK flyttes opp. Ved gitt Y flyttes RR opp med d₁Δzπ. Langs IS stiger renta og produksjonen faller. Lavere aktivitet demper, men opphever ikke inflasjonsøkningen.|cost
+Begge sjokk inntreffer samtidig. Hvilke fortegn er sikre? Forklar hvorfor rente og inflasjon kan være vanskelige å forutsi.|Begge trekker Y ned og ledigheten opp. Konsumfallet trekker rente og inflasjon ned, kostnadssjokket trekker dem opp. Netto avhenger av størrelsene og reaksjonskoeffisientene.`)
+group('B',1,20,'Realrente og renteregel','i stiger fra 4 til 5 %. Forventet inflasjon går fra 3 til 2 %. Bruk tilnærmet realrente.',`Beregn realrenten før og etter. Hvorfor undervurderer endringen i nominell rente innstrammingen?|r ≈ i − πᵉ. Før: 1 %. Etter: 3 %. Realrenten øker med 2 prosentpoeng fordi forventet prisvekst også faller.
+En husholdning har 2 millioner i flytende lån. Finn endringen i årlige nominelle rentekostnader ved fullt gjennomslag. Hvorfor brukes ikke realrenteendringen her?|2 000 000 · 0,01 = 20 000 kr før skatt. Banken beregner den nominelle betalingen. Realrenten sier noe om kostnaden i kjøpekraft.
+Bruk i = 3 + 1,5(π − 2) + 0,5g med alle tall i prosent eller prosentpoeng. Hva blir i ved π = 4 og g = −2? Forklar målkonflikten.|i = 3 + 3 − 1 = 5 %. Inflasjonen tilsier høyere rente, mens lav aktivitet trekker i motsatt retning.`)
+group('B',2,30,'Rentemultiplikatoren','Y = C + I. C = 100 + 0,6Y − 8r og I = 80 + 0,2Y − 12r. Mål r i prosentpoeng. Bruk r = 1 før og r = 3 etter endringen.',`Utled Y som funksjon av r. Hvorfor må summen av inntektskoeffisientene være mindre enn én for en stabil multiplikatorprosess?|0,2Y = 180 − 20r, altså Y = 900 − 100r. Andelen 0,8 sendes videre i hver runde. Ved minst én avtar ikke rundene.
+Beregn endringen i Y. Skill mellom første etterspørselsfall og samlet virkning.|Y går fra 800 til 600. Direkte fall er −20 · 2 = −40. Multiplikator 5 gir −200 totalt, altså −160 utover første runde.
+Fordel fallet på konsum og investeringer og kontroller summen.|ΔC = 0,6(−200) − 8 · 2 = −136. ΔI = 0,2(−200) − 12 · 2 = −64. Summen er −200.
+Anta i stedet at investeringene er uavhengige av inntekten. Finn ny effekt av samme renteendring.|Sett inntektskoeffisienten i I lik null. ΔY = −40/(1 − 0,6) = −100. Uten induserte investeringer er multiplikatoren halvert.`)
+group('B',3,30,'IS og Phillipskurven','Y = 900 − 100r, Yⁿ = 800. π = 2 + 0,4g, hvor g er produksjonsgapet i prosent. Forventet inflasjon er fast. Start med r = 1.',`Tegn IS med r loddrett. Finn to punkter, og forklar hvorfor økt rente gir bevegelse langs IS.|Ved r = 1 er Y = 800. Ved r = 2 er Y = 700. Høyere rente reduserer C og I uten at autonom etterspørsel endres.
+Sentralbanken øker realrenta til 1,2 %. Beregn produksjonsgap og inflasjon. Vis bevegelsen på PK.|Y = 780. g = 100(780 − 800)/800 = −2,5 %. π = 2 − 1 = 1 %. Bevegelse ned langs uendret PK.
+Etter renteøkningen stiger autonome investeringer med 4. Bruk multiplikatoren fra opprinnelig modell i oppgave 2. Hva skjer med IS og PK?|IS flyttes 5 · 4 = 20 til høyre. Y = 800, g = 0 og π = 2 %. PK ligger fast, men punktet flyttes tilbake.`)
+group('B',4,20,'Valutakurskanalen','Norsk rente øker relativt til utenlandsk rente. EUR går fra 12,00 til 11,40 NOK. Hold utenlandske priser faste.',`Hvor mye faller kursen i prosent? Hva koster en maskin til 50 000 euro før og etter?|Kursen faller 0,60/12 = 5 %. Krona styrker seg. Maskinen går fra 600 000 til 570 000 kr.
+Forklar både den direkte og den indirekte virkningen på inflasjonen. Hvorfor kan effekten komme med forsinkelse?|Billigere import trekker konsumprisene direkte ned. Svakere konkurranseevne demper nettoeksport, aktivitet og lønnspress. Valutasikring, kontrakter og endrede marginer kan forsinke gjennomslaget.`)
+group('C',1,15,'Påstander om realøkonomien',trueFalse,`Nominelt BNP stiger med 8 % og BNP-deflatoren med 5 %. Reelt BNP har da økt med nøyaktig 3 %.|Galt. 1,08/1,05 − 1 = 2,86 %. Differansen er en tilnærming.
+En person uten jobb som slutter å søke, kan bidra til at målt ledighet faller uten at sysselsettingen øker.|Riktig. Hvis personen går ut av arbeidsstyrken, faller både teller og nevner. Fra 10/100 til 9/99 faller ledigheten fra 10 til 9,09 %.
+Et offentlig underskudd betyr nødvendigvis handelsunderskudd.|Galt. NX = (S privat − I) + (T − G) i den enkle modellen. Privat spareoverskudd kan være større enn offentlig underskudd.`)
+group('C',2,15,'Sparing og nasjonalregnskap','C = 720, I = 260, G = 310, X = 390, Q = 330 og nettoskatt T = 280. Se bort fra inntekter og overføringer fra utlandet.',`Beregn BNP og innenlandsk anvendelse. Forklar forskjellen.|Y = 720 + 260 + 310 + 390 − 330 = 1 350. Innenlandsk anvendelse er 1 290. Forskjellen er nettoeksport på 60.
+Finn privat, offentlig og samlet sparing.|Privat: 1 350 − 280 − 720 = 350. Offentlig: 280 − 310 = −30. Samlet: 320.
+Kontroller at spareoverskuddet stemmer med handelsbalansen.|S − I = 320 − 260 = 60 = X − Q. Privat sektor har et overskudd på 90 som mer enn dekker offentlig underskudd på 30.`)
+group('C',3,30,'Investeringer og stabilisering','Lukket økonomi. Y = C + I + G. C = 50 + 0,6(Y − T) − 5r, I = 40 + 0,2Y. G = 70, T = 50, r = 2. Bruk prosentpoeng for r.',`Utled likevekten. Finn Y, C og I.|0,2Y = 50 − 30 − 10 + 40 + 70 = 120. Y = 600, C = 370 og I = 160. Kontroll: 370 + 160 + 70 = 600.
+Den autonome delen av investeringene faller med 12. Finn nytt Y og samlet investeringsfall.|ΔY = −12/0,2 = −60. Ny Y = 540. ΔI = −12 + 0,2(−60) = −24. Halve fallet skyldes lavere aktivitet.
+Hvor mye må renta settes ned alene for å nøytralisere sjokket? Anta at r ikke kan gå under null. Hva blir restgapet?|−5Δr = 12 krever Δr = −2,4 prosentpoeng. Fra 2 kan r bare falle med 2. Gjenstående direkte etterspørselsfall er 2, og Y ligger 10 under opprinnelig nivå.
+Staten dekker restgapet med en skattefinansiert økning i G. Finn ΔG og forklar virkningen på konsum.|Med ΔG = ΔT blir nettoimpulsen 0,4ΔG = 2. G og T øker med 5. Fra situasjonen med r = 0 og Y = 590 øker C med 0,6(10 − 5) = 3.`)
+group('C',4,40,'Arbeidsmarked og pengepolitikk',framework+' Se på hvert sjokk separat med mindre noe annet er oppgitt.',`Bedriftene forventer økt lønnsomhet. Tegn virkningen av økte autonome investeringer på Y, i og π.|IS flyttes til høyre. Rente og BNP stiger langs RR. Høyere sysselsetting gir mer lønnspress og høyere inflasjon langs PK. Renteøkningen demper oppgangen.|up
+Vis hva som skjer hvis sentralbanken i stedet øker zi uventet. Hvilken kurve flytter seg først?|RR flyttes opp. Langs IS går renta opp og BNP ned. Inflasjonen faller langs PK, og ledigheten øker. Dette er et skift i regelen, ikke en reaksjon på høyere BNP.
+Lønnsveksten blir høyere ved enhver gitt ledighet uten økt produktivitet. Forklar og tegn virkningene.|Økte enhetskostnader kan modelleres som høyere zπ. PK og RR flyttes opp. Produksjonen synker og inflasjonen stiger. Ledigheten øker.|cost
+Etter lønnssjokket vil myndighetene stabilisere BNP helt ved hjelp av økt G. Drøft hva som skjer med inflasjonen sammenlignet med uten tiltak.|Økt G flytter IS til høyre. Ved g = 0 er π = πᵉ + zπ. Uten tiltak var g negativt og dempet prisveksten. Full BNP-stabilisering gir dermed høyere inflasjon og høyere rente enn uten tiltak.
+Anta β = 0,5, forventet inflasjon 2 % og et positivt kostnadssjokk på 1 prosentpoeng. Hvilket produksjonsgap gir inflasjon på 2 %? Tolk svaret.|0 = 0,5g + 0,01 gir g = −0,02, altså −2 %. Ved Yⁿ = 1 000 må Y være 980. Full prisstabilisering krever lavere aktivitet på kort sikt.`)
+const topics={
+'Nasjonalregnskap og konjunkturer':[
+['BNP går fra 950 til 990. Potensielt BNP går fra 1 000 til 1 050. Er økonomien i oppgang?','Nei. Gapet går fra −5 % til −5,71 %. Produksjonen øker, men saktere enn kapasiteten.'],
+['Et importert produkt kjøpes for 80 og selges til husholdninger for 110. Hvor mye øker BNP? Se bort fra avgifter og andre innsatsvarer.','C øker med 110 og Q med 80. Norsk verdiskaping er handelsmarginen på 30.'],
+['S privat er 150, I er 100 og G − T er 70. Finn NX.','NX = 150 − 100 − 70 = −20. Landet bruker mer enn det produserer.'],
+['Varer til 40 produseres i år, men selges neste år. Når teller de i BNP?','I år øker lagerinvesteringene med 40. Neste år motvirkes salget av lagernedgang, gitt samme verdi.']],
+'Keynes og finanspolitikk':[
+['C = 20 + 0,8(Y − T), I = 30, G = T = 50. Finn Y i en lukket økonomi.','Y = 60 + 0,8Y gir Y = 300. Kontroll: C = 220.'],
+['c = 0,8 og a = 0,2. X faller med 16. Finn ΔY og ΔNX.','ΔY = −16/0,4 = −40. Importen faller med 8 og ΔNX = −8.'],
+['Hvorfor flytter et fall i c og et fall i zC etterspørselslinjen forskjellig?','Med disponibel inntekt på vannrett akse endrer c helningen. Et fall i zC flytter linjen parallelt ned.'],
+['c = 0,75, a = 0,25. Finn ΔY når G og T begge øker med 20.','Netto impuls er 20 − 15 = 5. Multipliser med 1/0,5 = 2. BNP øker med 10.'],
+['Med proporsjonal skatt T = 0,25Y og c = 0,8, hva blir multiplikatoren i en lukket økonomi med gitt I?','1/[1 − 0,8(1 − 0,25)] = 2,5. Uten skatt er den 5. Skatten demper inntektsrundene.']],
+'Arbeidsmarked og priser':[
+['Arbeidsstyrken er 500 og 470 er i jobb. Ti ledige slutter å søke. Beregn ny ledighetsrate.','Før: 30/500 = 6 %. Etter: 20/490 = 4,08 %. Antall i jobb er uendret.'],
+['Nominell lønn øker 5 % og prisene 4 %. Hva skjer med reallønnen?','1,05/1,04 − 1 ≈ 0,96 %. Kjøpekraften øker.'],
+['Lønn og produktivitet øker begge 4 %. Må dette gi et kostnadssjokk?','Nei. Lønn per produsert enhet er uendret siden 1,04/1,04 = 1.'],
+['Hvorfor kan inflasjonen stige selv om arbeidsledigheten øker?','Et negativt tilbudssjokk flytter PK opp. Dyrere innsatsvarer presser prisene opp mens produksjon og sysselsetting faller.']],
+'IS–RR–PK og stabilisering':[
+['Renta og BNP faller samtidig. Er et isolert pengepolitisk sjokk en god forklaring?','Nei. En rentelettelse alene ville økt BNP langs IS. Et negativt etterspørselssjokk flytter IS til venstre og kan senke begge.'],
+['PK: π = 2 + 0,6g + z. g = −2 og π = 3, alle tall i prosent eller prosentpoeng. Finn z.','3 = 2 − 1,2 + z. Kostnadssjokket er 2,2 prosentpoeng.'],
+['Når gir økt G et skift i RR i standardmodellen med uendret PK og renteregel?','Det gir ikke et skift. IS flyttes til høyre og økonomien beveger seg opp langs RR.'],
+['RR reagerer med 1,5 på inflasjon og 0,4 på gapet. PK har helning 0,6. Hvor mye endres i når gapet øker ett prosentpoeng langs RR?','1,5 · 0,6 + 0,4 = 1,3 prosentpoeng. Ta med både den indirekte og direkte virkningen.'],
+['Hvordan skiller du grafisk et negativt etterspørselssjokk fra et positivt kostnadssjokk når BNP faller i begge tilfeller?','Det første flytter IS til venstre og gir lavere inflasjon langs PK. Det andre flytter PK og RR opp og gir høyere inflasjon.']],
+'Penger, rente og valuta':[
+['i faller 0,5 prosentpoeng mens forventet inflasjon faller 1,5. Er realrenta lavere?','Nei. Δr ≈ −0,5 − (−1,5) = +1 prosentpoeng.'],
+['En eksportør mottar 200 000 euro. Kursen går fra 11 til 12 NOK per euro. Finn virkningen uten sikring.','Inntekten stiger fra 2,2 til 2,4 millioner kroner. Krona har svekket seg.'],
+['Pengemengden øker 6 %, omløpshastigheten er fast og realproduksjonen øker 2 %. Finn prisveksten fra MV = PY.','1,06/1,02 − 1 ≈ 3,92 %. Dette er betinget av uendret omløpshastighet.'],
+['Hvorfor kan en renteøkning dempe inflasjonen før ledigheten rekker å stige?','Hvis krona styrkes, kan importprisene falle direkte. Etterspørselskanalen via aktivitet og lønn tar ofte lengre tid.']]
+}
+const extra=Object.values(topics).flat()
 const nav={practice:'Øvingsoppgaver',exams:'Eksamensoppgaver',errors:'Feilbank',progress:'Progresjon',cards:'Flashcards',graphs:'Lag grafer',formulas:'Formelark',library:'Pensumbank',history:'Eksamensanalyse',sources:'Kildeoversikt'}
 const state=JSON.parse(localStorage.getItem('macro.v1')||'{}'),save=()=>localStorage.setItem('macro.v1',JSON.stringify(state))
 const status=b=>state[b.id]?.mark,summary=(arr=bank)=>({solved:arr.filter(status).length,correct:arr.filter(b=>status(b)==='ok').length})
@@ -88,17 +150,17 @@ const list=arr=>arr.map(row).join('')
 const scores=arr=>{let s=summary(arr);return s.correct+' mestret · '+s.solved+' av '+arr.length+' vurdert'}
 if(p==='graphs')return graphLab(out,arg)
 if(p==='exams'){
-out.innerHTML='<p>Velg et sett og jobb i eget tempo. Svarene lagres i denne nettleseren.</p>'+years.map(y=>{
+out.innerHTML='<p>Tre tidligere USN-sett og tre nye øvingssett. Velg fri øving eller en firetimers prøve.</p>'+years.map(y=>{
 const arr=bank.filter(b=>b.year===y),next=arr.find(b=>!status(b))||arr[0]
-return card('<h2>Vår '+y+' · '+(y===2025?'SØK1010':'MAK2000')+'</h2><p>'+scores(arr)+'</p>'+link('task?'+(state['last'+y]||next.id),state['last'+y]?'Fortsett':'Start eksamen','action primary')+' <button data-test="'+y+'">Prøvemodus · 4 t</button><details><summary>Alle deloppgaver</summary>'+list(arr)+'</details>')}).join('')
-out.querySelectorAll('[data-test]').forEach(e=>e.onclick=()=>{const y=+e.dataset.test;if(!state.test?.[y]){state.test??={};state.test[y]=Date.now()+14400000;save()}location.hash='macro-test?'+(state['testlast'+y]||y+'-1a')})
+return card('<h2>'+label(y)+'</h2><small>'+(mocks.includes(y)?'Egenlaget · etter '+model(y)+'-oppsettet':y===2025?'USN · SØK1010':'USN · MAK2000')+'</small><p>'+scores(arr)+'</p>'+link('task?'+(state['last'+y]||next.id),state['last'+y]?'Fortsett':'Start eksamen','action primary')+' <button data-test="'+y+'">Prøvemodus · 4 t</button><details><summary>Alle deloppgaver</summary>'+list(arr)+'</details>')}).join('')
+out.querySelectorAll('[data-test]').forEach(e=>e.onclick=()=>{const y=Number(e.dataset.test)||e.dataset.test;if(!state.test?.[y]){state.test??={};state.test[y]=Date.now()+14400000;save()}location.hash='macro-test?'+(state['testlast'+y]||y+'-1a')})
 return}
 if(p==='task'||p==='test'){
 const b=bank.find(b=>b.id===arg)
 if(!b)return render(root,'exams')
 const y=b.year
 if(p==='test'&&!state.test?.[y]){
-out.innerHTML=card('<small>MAKROØKONOMI · VÅR '+y+'</small><h2>Prøveeksamen</h2><p>Du har fire timer fra du starter. Klokken fortsetter hvis du lukker fanen. Svarene lagres i denne nettleseren. Du får se løsningsforslag etter innlevering.</p><button class="primary" id="begin">Start prøve · 4 timer</button> '+link('task?'+b.id,'Øv uten tid'))
+out.innerHTML=card('<small>MAKROØKONOMI · '+label(y)+'</small><h2>Prøveeksamen</h2><p>Du har fire timer fra du starter. Klokken fortsetter hvis du lukker fanen. Svarene lagres i denne nettleseren. Du får se løsningsforslag etter innlevering.</p><button class="primary" id="begin">Start prøve · 4 timer</button> '+link('task?'+b.id,'Øv uten tid'))
 out.querySelector('#begin').onclick=()=>{state.test??={};state.test[y]=Date.now()+14400000;save();render(root,p,arg)}
 return
 }
@@ -106,8 +168,8 @@ const test=p==='test'&&state.test?.[y],arr=bank.filter(t=>t.year===y),j=arr.inde
 state[(test?'testlast':'last')+y]=b.id
 const item=state[b.id]??={},key=test?'draft':'text'
 save()
-out.innerHTML=link('exams','Velg eksamen')+' <select aria-label="Deloppgave">'+arr.map(t=>'<option value="'+t.id+'" '+(t===b?'selected':'')+'>'+t.part+' · '+t.title+'</option>').join('')+'</select><span id="clock"></span>'+card('<small>Vår '+y+' · '+(j+1)+' av '+arr.length+' · Hovedoppgaven teller '+b.weight+' %</small><h2>'+b.part+' · '+b.title+'</h2><p class="model">'+b.context+'</p><h3>'+b.q+'</h3><textarea aria-label="Ditt svar" rows="5" placeholder="Skriv med egne ord eller vis utregningen din …"></textarea><small id="saved"></small>'+(test?'<button id="finish">Avslutt og se løsninger</button>':'<details id="answer"><summary>Vis løsningsforslag</summary><p>'+b.a+'</p><p>Har du med de samme faglige poengene? Ordvalg og rekkefølge kan variere.</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button></details><strong id="mark"></strong>')+(b.graph&&!test?'<details><summary>Lag grafer</summary><div id="inlineGraph"></div></details>':''))+'<div class="mbar">'+(j?link(p+'?'+arr[j-1].id,'Forrige'):'')+(arr[j+1]?link(p+'?'+arr[j+1].id,'Neste oppgave','action primary'):test?'':link('progress','Se progresjon'))+'</div>'
-root.querySelector('h1').textContent=test?'Prøveeksamen · '+y:'Makroøkonomi · '+y
+out.innerHTML=link('exams','Velg eksamen')+' <select aria-label="Deloppgave">'+arr.map(t=>'<option value="'+t.id+'" '+(t===b?'selected':'')+'>'+t.part+' · '+t.title+'</option>').join('')+'</select><span id="clock"></span>'+card('<small>'+label(y)+' · '+(j+1)+' av '+arr.length+' · Hovedoppgaven teller '+b.weight+' %</small><h2>'+b.part+' · '+b.title+'</h2><p class="model">'+b.context+'</p><h3>'+b.q+'</h3><textarea aria-label="Ditt svar" rows="5" placeholder="Skriv med egne ord eller vis utregningen din …"></textarea><small id="saved"></small>'+(test?'<button id="finish">Avslutt og se løsninger</button>':'<details id="answer"><summary>Vis løsningsforslag</summary><p>'+b.a+'</p><p>Har du med de samme faglige poengene? Ordvalg og rekkefølge kan variere.</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button></details><strong id="mark"></strong>')+(b.graph&&!test?'<details><summary>Lag grafer</summary><div id="inlineGraph"></div></details>':''))+'<div class="mbar">'+(j?link(p+'?'+arr[j-1].id,'Forrige'):'')+(arr[j+1]?link(p+'?'+arr[j+1].id,'Neste oppgave','action primary'):test?'':link('progress','Se progresjon'))+'</div>'
+root.querySelector('h1').textContent=test?'Prøveeksamen · '+label(y):'Makroøkonomi · '+label(y)
 const area=out.querySelector('textarea')
 area.value=item[key]||''
 const tools=document.createElement('div')
@@ -151,12 +213,12 @@ delete state.test[y];delete state['testlast'+y];save();location.hash='macro-task
 if(b.graph)graphLab(out.querySelector('#inlineGraph'),b.graph)}
 return}
 if(p==='cards'){
-const decks=[extra,...years.map(y=>bank.filter(b=>b.year===y).map(b=>[b.part+' · '+b.q,b.a,b.context]))]
+const decks=[extra,...Object.values(topics)]
 let deck=0,queue
-function start(){queue=decks[deck].slice();display()}
+function start(){queue=decks[deck].slice();for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}display()}
 function display(){
 const current=queue[0]
-out.innerHTML='<select aria-label="Kortstokk">'+['Pensum',...years].map((s,i)=>'<option value="'+i+'" '+(i===deck?'selected':'')+'>'+s+' · '+decks[i].length+' kort</option>').join('')+'</select>'+card(current?'<small>'+queue.length+' kort igjen</small><p class="model">'+(current[2]||'')+'</p><h2>'+current[0]+'</h2><button id="flip">Snu kortet</button><div hidden><p>'+current[1]+'</p><button id="again">Øv igjen</button> <button id="know">Kan det</button></div>':'<h2>Alle kortene er gjennomgått</h2><button>Start på nytt</button>')
+out.innerHTML='<select aria-label="Kortstokk">'+['Alle temaer',...Object.keys(topics)].map((s,i)=>'<option value="'+i+'" '+(i===deck?'selected':'')+'>'+s+' · '+decks[i].length+' kort</option>').join('')+'</select>'+card(current?'<small>'+queue.length+' kort igjen</small><p class="model">'+(current[2]||'')+'</p><h2>'+current[0]+'</h2><button id="flip">Snu kortet</button><div hidden><p>'+current[1]+'</p><button id="again">Øv igjen</button> <button id="know">Kan det</button></div>':'<h2>Alle kortene er gjennomgått</h2><button>Start på nytt</button>')
 out.querySelector('select').onchange=e=>{deck=+e.target.value;start()}
 if(!current){out.querySelector('button').onclick=start;return}
 out.querySelector('#flip').onclick=e=>{e.target.hidden=true;e.target.nextElementSibling.hidden=false}
@@ -166,9 +228,9 @@ out.querySelector('#know').onclick=()=>{queue.shift();display()}
 if(p==='errors'){out.innerHTML=list(bank.filter(b=>status(b)==='retry'))||'<p>Marker «Øv igjen» under et løsningsforslag for å samle oppgaver her.</p>';return}
 if(p==='practice'){out.innerHTML='<p>Velg et tema og jobb med én deloppgave om gangen.</p>'+[...new Set(bank.map(b=>b.title))].map(t=>'<details><summary>'+t+'</summary>'+list(bank.filter(b=>b.title===t))+'</details>').join('');return}
 if(p==='progress'||p==='history'){
-out.innerHTML=(p==='history'?'<p>Alle tre sett har Keynes og grafisk analyse. I 2025 teller disse til sammen 80 %. I 2024 er renteendringer gjennomgangstemaet, mens 2023 også tester nasjonalregnskap med tall.</p>':'<p>Egenvurdering · '+scores(bank)+'</p>')+years.map(y=>{const arr=bank.filter(b=>b.year===y);return card('<h2>Vår '+y+'</h2>'+ (p==='history'?arr.filter(b=>!b.part.endsWith('b')&&b.part.length===1||b.part.endsWith('a')).map(b=>link('task?'+b.id,b.title+' · '+b.weight+' %','mrow')).join(''):'<progress max="'+arr.length+'" value="'+summary(arr).correct+'"></progress><p>'+scores(arr)+'</p>'+list(arr))) }).join('');return}
+out.innerHTML=(p==='history'?'<p>Alle tre USN-settene har Keynes og grafisk analyse. I 2025 teller disse til sammen 80 %. I 2024 er renteendringer gjennomgangstemaet, mens 2023 også tester nasjonalregnskap med tall.</p>':'<p>Egenvurdering · '+scores(bank)+'</p>')+years.map(y=>{const arr=bank.filter(b=>b.year===y);return card('<h2>'+label(y)+'</h2>'+ (p==='history'?arr.filter(b=>!b.part.endsWith('b')&&b.part.length===1||b.part.endsWith('a')).map(b=>link('task?'+b.id,b.title+' · '+b.weight+' %','mrow')).join(''):'<progress max="'+arr.length+'" value="'+summary(arr).correct+'"></progress><p>'+scores(arr)+'</p>'+list(arr))) }).join('');return}
 if(p==='formulas'){out.innerHTML=card('BNP · Y = C + I + G + X − Q<br>Handelsbalanse · NX = X − Q<br>Produksjonsgap · (Y − Yⁿ) / Yⁿ<br>Realrente · r ≈ i − πᵉ<br>Åpen økonomi med fast skatt · ΔY = ΔG / (1 − c + a) når bare G endres<br>Lukket økonomi med endogene investeringer · m = 1 / (1 − c₁ − b₁)<br>Phillipskurven · π = πᵉ + β(Y − Yⁿ)/Yⁿ + zπ<br>Renteregel · '+rr+'<br>Kvantitetslikningen · MV = PY');return}
-out.innerHTML=p==='sources'?card('Universitetet i Sørøst-Norge · MAK2000 våren 2023 og 2024, SØK1010 våren 2025. Oppgaver og løsningsforslag er bearbeidet fra eksamenssettene og sensorveiledningene.<p>Forelesninger 1–6 og 8–12 · Introduksjon, nasjonalregnskap, samlet tilbud og etterspørsel, enkel og utvidet Keynes-modell, arbeidsmarked, pengepolitikk, IS–RR–PK, penger og valuta.</p>'):extra.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')
+out.innerHTML=p==='sources'?card('Sett A, B og C er egenlagde øvingssett med samme vekting som henholdsvis 2025, 2024 og 2023. De er ikke offisielle eksamener.<p>Universitetet i Sørøst-Norge · MAK2000 våren 2023 og 2024, SØK1010 våren 2025. Oppgaver og løsningsforslag er bearbeidet fra eksamenssettene og sensorveiledningene.<p>Forelesninger 1–6 og 8–12 · Introduksjon, nasjonalregnskap, samlet tilbud og etterspørsel, enkel og utvidet Keynes-modell, arbeidsmarked, pengepolitikk, IS–RR–PK, penger og valuta.</p>'):extra.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')
 }
 window.Macro={render,nav,bank,summary,stop:()=>clearInterval(timer)}
 })()

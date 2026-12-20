@@ -140,6 +140,71 @@ const state=JSON.parse(localStorage.getItem('macro.v1')||'{}'),save=()=>localSto
 const status=b=>state[b.id]?.mark,summary=(arr=bank)=>({solved:arr.filter(status).length,correct:arr.filter(b=>status(b)==='ok').length})
 const link=(p,t,c='action')=>'<a class="'+c+'" href="#macro-'+p+'">'+t+'</a>'
 const row=b=>link('task?'+b.id,b.year+' · '+b.part+' · '+b.title+' '+({ok:'✓',retry:'· Øv igjen'}[status(b)]||''),'mrow')
+const groupNo=t=>String(t.part).match(/^\d+/)[0]
+const hasAnswer=t=>!!state[t.id]?.text?.trim()
+const fmtPoints=n=>n.toLocaleString('nb-NO',{maximumFractionDigits:2})
+function evaluateSet(tasks){
+ const groups=[...new Set(tasks.map(groupNo))].map(no=>{
+  const parts=tasks.filter(t=>groupNo(t)===no),max=parts[0].weight
+  const earned=parts.reduce((sum,t)=>sum+(hasAnswer(t)?state[t.id].credit||0:0),0)*max/(100*parts.length)
+  return {no,parts,max,earned}
+ })
+ const points=Math.round(groups.reduce((s,g)=>s+g.earned,0)*1e8)/1e8
+ const answered=tasks.filter(hasAnswer)
+ const pending=answered.filter(t=>state[t.id].credit==null)
+ const grade=answered.length||state['submitted'+tasks[0].year]?pending.length?'':window.trainingGrade(points,100):''
+ return {groups,points,grade,answered,pending}
+}
+function resultLink(tasks){
+ const r=evaluateSet(tasks)
+ return link('progress?'+tasks[0].year,r.grade||'Vurder svar og se karakter','action')
+}
+function assessment(out,tasks){
+ const year=tasks[0].year
+ const report=evaluateSet(tasks)
+ out.innerHTML=link('exams','← Alle eksamener')+'<h2>'+label(year)+'</h2><section class="card" aria-live="polite" id="resultBox"></section>'+
+ '<details><summary>Slik setter du poeng</summary><p>Vurder både konklusjon, metode og begrunnelse. Gi 100 % for et fullstendig svar, 75 % for riktig metode med en liten feil, 50 % for en delvis riktig løsning, 25 % for en relevant start og 0 % for feil svar. Ved grafoppgaver bør du også sjekke aksene, skiftene og ny likevekt.</p><p>Deloppgaver i samme hovedoppgave teller likt. Ubesvarte gir null. Dette er egenvurdering med treningsgrenser. Sensor kan vekte og vurdere annerledes.</p><p>A ≥ 85 % · B ≥ 75 % · C ≥ 60 % · D ≥ 50 % · E ≥ 40 % · F under 40 %</p></details>'+
+ report.groups.map(g=>'<section class="card"><h2>'+g.no+' · '+g.parts[0].title+'</h2><strong id="score'+g.no+'"></strong>'+g.parts.map(t=>{
+ const item=state[t.id]||{}
+ return '<details data-part="'+t.id+'"><summary>'+t.part+' · <span class="rating"></span></summary><p class="model">'+t.context+'</p><h3>'+t.q+'</h3><b>Ditt svar</b><p class="studentText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><b>Løsningsforslag</b><p>'+t.a+'</p>'+
+ (hasAnswer(t)?'<label>Uttelling for '+t.part+' <select data-credit="'+t.id+'"><option value="">Velg uttelling</option>'+[0,25,50,75,100].map(n=>'<option value="'+n+'" '+(item.credit===n?'selected':'')+'>'+n+' %</option>').join('')+'</select></label> <button type="button" data-next>Neste uvurderte</button> ':'')+link('task?'+t.id,'Åpne oppgave')+'</details>'
+ }).join('')+'</section>').join('')+'<div id="bottomGrade" aria-live="polite"></div><button id="reviewNext">Neste uvurderte svar ↓</button>'
+ const node=t=>out.querySelector('[data-part="'+t.id+'"]')
+ const next=out.querySelector('#reviewNext')
+ function update(){
+  const r=evaluateSet(tasks)
+  const heading=r.grade||(!r.answered.length?'Ingen svar ennå':r.pending.length+' svar gjenstår å vurdere')
+  const text='<h2>'+heading+'</h2><p>'+fmtPoints(r.points)+' av 100 poeng · '+r.answered.length+' av '+tasks.length+' besvart · '+(tasks.length-r.answered.length)+' ubesvart</p>'
+  out.querySelector('#resultBox').innerHTML=text+'<progress aria-label="Poeng" max="100" value="'+r.points+'"></progress><p>Sammenlign svarene med løsningsforslagene og velg uttelling. Karakteren vises når alle besvarte oppgaver er vurdert. Ubesvarte teller som null.</p>'
+  out.querySelector('#bottomGrade').innerHTML=text
+  next.hidden=!r.pending.length;out.querySelectorAll('[data-next]').forEach(e=>e.hidden=!r.pending.length)
+  for(const g of r.groups){
+   out.querySelector('#score'+g.no).textContent=fmtPoints(g.earned)+' av '+g.max+' poeng'
+   for(const t of g.parts){
+    const n=state[t.id]?.credit
+    node(t).querySelector('.rating').textContent=!hasAnswer(t)?'Ubesvart · 0 poeng':n==null?'Vurder svar':n+' % · '+fmtPoints(n*g.max/(100*g.parts.length))+' poeng'
+   }
+  }
+ }
+ for(const t of tasks){
+  const box=node(t)
+  box.querySelector('.studentText').textContent=state[t.id]?.text||'Ubesvart'
+  const select=box.querySelector('[data-credit]')
+  if(select)select.onchange=()=>{
+   const item=state[t.id]
+   if(select.value===''){delete item.credit;delete item.mark}
+   else{item.credit=Number(select.value);item.mark=item.credit===100?'ok':'retry'}
+   save();update()
+  }
+ }
+ out.querySelectorAll('[data-next]').forEach(e=>e.onclick=()=>next.click())
+ next.onclick=()=>{
+  const t=evaluateSet(tasks).pending[0]
+  if(t){node(t).open=true;node(t).scrollIntoView({block:'start'})}
+ }
+ if(report.pending.length)node(report.pending[0]).open=true
+ update()
+}
 let timer
 function render(root,p,arg){
 clearInterval(timer)
@@ -148,11 +213,15 @@ const out=root.querySelector('#mc')
 const card=s=>'<section class="card">'+s+'</section>'
 const list=arr=>arr.map(row).join('')
 const scores=arr=>{let s=summary(arr);return s.correct+' mestret · '+s.solved+' av '+arr.length+' vurdert'}
+if(p==='progress'&&arg){
+ const tasks=bank.filter(t=>String(t.year)===arg)
+ if(tasks.length){root.querySelector('h1').textContent='Karakter og gjennomgang';return assessment(out,tasks)}
+}
 if(p==='graphs')return graphLab(out,arg)
 if(p==='exams'){
 out.innerHTML='<p>Tre tidligere USN-sett og tre nye øvingssett. Velg fri øving eller en firetimers prøve.</p>'+years.map(y=>{
 const arr=bank.filter(b=>b.year===y),next=arr.find(b=>!status(b))||arr[0]
-return card('<h2>'+label(y)+'</h2><small>'+(mocks.includes(y)?'Egenlaget · etter '+model(y)+'-oppsettet':y===2025?'USN · SØK1010':'USN · MAK2000')+'</small><p>'+scores(arr)+'</p>'+link('task?'+(state['last'+y]||next.id),state['last'+y]?'Fortsett':'Start eksamen','action primary')+' <button data-test="'+y+'">Prøvemodus · 4 t</button><details><summary>Alle deloppgaver</summary>'+list(arr)+'</details>')}).join('')
+return card('<h2>'+label(y)+'</h2><small>'+(mocks.includes(y)?'Egenlaget · etter '+model(y)+'-oppsettet':y===2025?'USN · SØK1010':'USN · MAK2000')+'</small><p>'+scores(arr)+'</p>'+link('task?'+(state['last'+y]||next.id),state['last'+y]?'Fortsett':'Start eksamen','action primary')+' <button data-test="'+y+'">Prøvemodus · 4 t</button>'+resultLink(arr)+'<details><summary>Alle deloppgaver</summary>'+list(arr)+'</details>')}).join('')
 out.querySelectorAll('[data-test]').forEach(e=>e.onclick=()=>{const y=Number(e.dataset.test)||e.dataset.test;if(!state.test?.[y]){state.test??={};state.test[y]=Date.now()+14400000;save()}location.hash='macro-test?'+(state['testlast'+y]||y+'-1a')})
 return}
 if(p==='task'||p==='test'){
@@ -168,8 +237,9 @@ const test=p==='test'&&state.test?.[y],arr=bank.filter(t=>t.year===y),j=arr.inde
 state[(test?'testlast':'last')+y]=b.id
 const item=state[b.id]??={},key=test?'draft':'text'
 save()
-out.innerHTML=link('exams','Velg eksamen')+' <select aria-label="Deloppgave">'+arr.map(t=>'<option value="'+t.id+'" '+(t===b?'selected':'')+'>'+t.part+' · '+t.title+'</option>').join('')+'</select><span id="clock"></span>'+card('<small>'+label(y)+' · '+(j+1)+' av '+arr.length+' · Hovedoppgaven teller '+b.weight+' %</small><h2>'+b.part+' · '+b.title+'</h2><p class="model">'+b.context+'</p><h3>'+b.q+'</h3><textarea aria-label="Ditt svar" rows="5" placeholder="Skriv med egne ord eller vis utregningen din …"></textarea><small id="saved"></small>'+(test?'<button id="finish">Avslutt og se løsninger</button>':'<details id="answer"><summary>Vis løsningsforslag</summary><p>'+b.a+'</p><p>Har du med de samme faglige poengene? Ordvalg og rekkefølge kan variere.</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button></details><strong id="mark"></strong>')+(b.graph&&!test?'<details><summary>Lag grafer</summary><div id="inlineGraph"></div></details>':''))+'<div class="mbar">'+(j?link(p+'?'+arr[j-1].id,'Forrige'):'')+(arr[j+1]?link(p+'?'+arr[j+1].id,'Neste oppgave','action primary'):test?'':link('progress','Se progresjon'))+'</div>'
+out.innerHTML=link('exams','Velg eksamen')+' <select aria-label="Deloppgave">'+arr.map(t=>'<option value="'+t.id+'" '+(t===b?'selected':'')+'>'+t.part+' · '+t.title+'</option>').join('')+'</select><span id="clock"></span>'+card('<small>'+label(y)+' · '+(j+1)+' av '+arr.length+' · Hovedoppgaven teller '+b.weight+' %</small><h2>'+b.part+' · '+b.title+'</h2><p class="model">'+b.context+'</p><h3>'+b.q+'</h3><textarea aria-label="Ditt svar" rows="5" placeholder="Skriv med egne ord eller vis utregningen din …"></textarea><small id="saved"></small>'+(test?'<button id="finish">Lever og vurder svar</button>':'<details id="answer"><summary>Vis løsningsforslag</summary><p>'+b.a+'</p><p>Har du med de samme faglige poengene? Ordvalg og rekkefølge kan variere.</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button></details><strong id="mark"></strong>')+(b.graph&&!test?'<details><summary>Lag grafer</summary><div id="inlineGraph"></div></details>':''))+'<div class="mbar">'+(j?link(p+'?'+arr[j-1].id,'Forrige'):'')+(arr[j+1]?link(p+'?'+arr[j+1].id,'Neste oppgave','action primary'):test?'':link('progress','Se progresjon'))+'</div>'
 root.querySelector('h1').textContent=test?'Prøveeksamen · '+label(y):'Makroøkonomi · '+label(y)
+if(!test)out.querySelector('.mbar').insertAdjacentHTML('beforebegin',link('progress?'+y,'Vurder svar og se karakter'))
 const area=out.querySelector('textarea')
 area.value=item[key]||''
 const tools=document.createElement('div')
@@ -199,7 +269,7 @@ refresh()
 area.addEventListener('input',()=>queueMicrotask(refresh))
 area.before(Object.assign(document.createElement('strong'),{textContent:'Ditt svar'}))
 
-area.oninput=()=>{item[key]=area.value;if(!test)delete item.mark;save();out.querySelector('#saved').textContent='Lagret lokalt';if(!test)mark()};if(!test&&item.previous){const old=document.createElement('details');old.innerHTML='<summary>Tidligere øvingssvar</summary><p></p>';old.querySelector('p').textContent=item.previous;area.after(old)}
+area.oninput=()=>{item[key]=area.value;if(!test){delete item.mark;delete item.credit;delete state['submitted'+y]}save();out.querySelector('#saved').textContent='Lagret lokalt';if(!test)mark()};if(!test&&item.previous){const old=document.createElement('details');old.innerHTML='<summary>Tidligere øvingssvar</summary><p></p>';old.querySelector('p').textContent=item.previous;area.after(old)}
 out.querySelector('select').onchange=e=>location.hash='macro-'+p+'?'+e.target.value
 function mark(){out.querySelector('#mark').textContent=({ok:'Mestret',retry:'Lagt i feilbanken'})[item.mark]||''}
 if(test){
@@ -208,8 +278,8 @@ tick();timer=setInterval(tick,1000)
 out.querySelector('#finish').onclick=()=>{const missing=arr.filter(t=>!state[t.id]?.draft?.trim()).map(t=>t.part)
 if(!confirm((missing.length?'Ubesvart: '+missing.join(', ')+'. ':'Alle oppgaver er besvart. ')+'Avslutte prøven og vise løsningene? Tidligere øvingssvar vises under hvert svar.'))return
 for(const t of arr)state[t.id]={textFlag:state[t.id]?.draftFlag,text:state[t.id]?.draft||'',previous:state[t.id]?.text||state[t.id]?.previous||''}
-delete state.test[y];delete state['testlast'+y];save();location.hash='macro-task?'+arr[0].id}
-}else{mark();out.querySelectorAll('[data-mark]').forEach(e=>e.onclick=()=>{item.mark=e.dataset.mark;save();mark()})
+state['submitted'+y]=true;delete state.test[y];delete state['testlast'+y];save();location.hash='macro-progress?'+y}
+}else{mark();out.querySelectorAll('[data-mark]').forEach(e=>e.onclick=()=>{item.mark=e.dataset.mark;if(item.mark==='retry'&&item.credit===100)delete item.credit;save();mark()})
 if(b.graph)graphLab(out.querySelector('#inlineGraph'),b.graph)}
 return}
 if(p==='cards'){
@@ -228,7 +298,7 @@ out.querySelector('#know').onclick=()=>{queue.shift();display()}
 if(p==='errors'){out.innerHTML=list(bank.filter(b=>status(b)==='retry'))||'<p>Marker «Øv igjen» under et løsningsforslag for å samle oppgaver her.</p>';return}
 if(p==='practice'){out.innerHTML='<p>Velg et tema og jobb med én deloppgave om gangen.</p>'+[...new Set(bank.map(b=>b.title))].map(t=>'<details><summary>'+t+'</summary>'+list(bank.filter(b=>b.title===t))+'</details>').join('');return}
 if(p==='progress'||p==='history'){
-out.innerHTML=(p==='history'?'<p>Alle tre USN-settene har Keynes og grafisk analyse. I 2025 teller disse til sammen 80 %. I 2024 er renteendringer gjennomgangstemaet, mens 2023 også tester nasjonalregnskap med tall.</p>':'<p>Egenvurdering · '+scores(bank)+'</p>')+years.map(y=>{const arr=bank.filter(b=>b.year===y);return card('<h2>'+label(y)+'</h2>'+ (p==='history'?arr.filter(b=>!b.part.endsWith('b')&&b.part.length===1||b.part.endsWith('a')).map(b=>link('task?'+b.id,b.title+' · '+b.weight+' %','mrow')).join(''):'<progress max="'+arr.length+'" value="'+summary(arr).correct+'"></progress><p>'+scores(arr)+'</p>'+list(arr))) }).join('');return}
+out.innerHTML=(p==='history'?'<p>Alle tre USN-settene har Keynes og grafisk analyse. I 2025 teller disse til sammen 80 %. I 2024 er renteendringer gjennomgangstemaet, mens 2023 også tester nasjonalregnskap med tall.</p>':'<p>Egenvurdering · '+scores(bank)+'</p>')+years.map(y=>{const arr=bank.filter(b=>b.year===y);return card('<h2>'+label(y)+'</h2>'+ (p==='history'?arr.filter(b=>!b.part.endsWith('b')&&b.part.length===1||b.part.endsWith('a')).map(b=>link('task?'+b.id,b.title+' · '+b.weight+' %','mrow')).join(''):'<progress max="'+arr.length+'" value="'+summary(arr).correct+'"></progress><p>'+scores(arr)+'</p>'+resultLink(arr)+list(arr))) }).join('');return}
 if(p==='formulas'){out.innerHTML=card('BNP · Y = C + I + G + X − Q<br>Handelsbalanse · NX = X − Q<br>Produksjonsgap · (Y − Yⁿ) / Yⁿ<br>Realrente · r ≈ i − πᵉ<br>Åpen økonomi med fast skatt · ΔY = ΔG / (1 − c + a) når bare G endres<br>Lukket økonomi med endogene investeringer · m = 1 / (1 − c₁ − b₁)<br>Phillipskurven · π = πᵉ + β(Y − Yⁿ)/Yⁿ + zπ<br>Renteregel · '+rr+'<br>Kvantitetslikningen · MV = PY');return}
 out.innerHTML=p==='sources'?card('Sett A, B og C er egenlagde øvingssett med samme vekting som henholdsvis 2025, 2024 og 2023. De er ikke offisielle eksamener.<p>Universitetet i Sørøst-Norge · MAK2000 våren 2023 og 2024, SØK1010 våren 2025. Oppgaver og løsningsforslag er bearbeidet fra eksamenssettene og sensorveiledningene.<p>Forelesninger 1–6 og 8–12 · Introduksjon, nasjonalregnskap, samlet tilbud og etterspørsel, enkel og utvidet Keynes-modell, arbeidsmarked, pengepolitikk, IS–RR–PK, penger og valuta.</p>'):extra.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')
 }

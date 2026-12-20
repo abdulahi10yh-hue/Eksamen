@@ -339,6 +339,106 @@ function assessment(out,tasks){
  const first=report.answered.find(t=>state[t.id].credit<100);if(first)node(first).open=true
  update()
 }
+const fraction=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>'
+const eq=(number,formula)=>'<div class="eq">'+(number?'('+number+')　':'')+formula+'</div>'
+const gapTerm='('+fraction('Y − Yₙ','Yₙ')+')'
+const startText={
+ '2025-1':'Er følgende påstander riktige eller gale. Grunngi svaret kort med makroøkonomisk teori.',
+ '2025-2':'Betrakt følgende makroøkonomiske modell for en åpen økonomi med offentlig sektor:'+eq(1,'Y = C + I + G + X − Q')+eq(2,'C = c(Y − T) + z<sup>C</sup>　 der　 0 &lt; c &lt; 1')+eq(3,'Q = aY　 der　 a &gt; 0'),
+ '2025-3':'Ta utgangspunkt i den såkalte IS-RR-PK-modellen.'
+}
+const insert={
+ '2025-2b':'Likevektsløsningen for <i>Y</i> i modellen er gitt ved:'+eq(4,'Y = '+fraction('1','1 − c + a')+' [−cT + z<sup>C</sup> + I + G + X]'),
+ '2025-2c':'Anta videre at <i>G = 20, T = 20, I = 20, X = 16, c = 0,8, z<sup>C</sup> = 4</i> og <i>a = 0,2</i>.',
+ '2025-3b':'La følgende likning definere PK-kurva:'+eq('','π = π<sup>e</sup> + β '+gapTerm+' + z<sup>π</sup>　 β &gt; 0'),
+ '2025-3c':'Vi tenker oss at Norges Bank setter renta etter følgende renteregel (RR)'+eq('','i = z<sup>i</sup> + d₁(π − π<sup>∗</sup>) + d₂ '+gapTerm)
+}
+const questions25=[
+'I en oppgangskonjunktur er veksten i potensielt BNP større enn veksten i faktisk BNP.',
+'Økte private realinvesteringer kan føre til økt import.',
+'Nasjonalregnskapet viser statens inntekter og utgifter for det kommende året.',
+'Eksogene variabler er variabler som ikke er styrt av modellen, men der vi tar verdiene som gitte.',
+'Dersom BNP = 10 000, Offentlig forbruk = 3 000, Eksporten = 3 000 og Importen = 2 000, da er handelsbalansen 1 000.',
+'Forklar relasjonene i modellen og redegjør for hva som er endogene og eksogene variabler.',
+'Anta at flere land innfører toll på sin import, og at dette for Norges del betyr at eksporten faller betraktelig. Forklar, innenfor rammen av modellen ovenfor, hvilken virkning dette har for BNP (Y) i Norge? Forklar herunder begrepet multiplikatoreffekten og hvilke forhold som påvirker størrelsen på denne.',
+'Hva blir størrelsen på de endogene variablene i modellen?',
+'Hva blir størrelsen på handelsbalansen, gitt tallene oppgitt ovenfor?',
+'Anta at eksporten faller med 2. Hva blir virkningen på Y og på handelsbalansen ved et fall i eksporten på 2?',
+'Se nå bort fra svaret ditt i oppgave 2e. Gitt at offentlige utgifter øker med 2. Hva blir virkningen på Y og på handelsbalansen av en økning i offentlige utgifter på 2?',
+'Hva blir størrelsen på handelsbalansen etter at eksporten har falt og myndighetene samtidig har økt offentlige utgifter? Forklar med utgangspunkt i svaret ditt at det kan være en målkonflikt mellom ønsket om lav arbeidsledighet og balanse i handelen med utlandet.',
+'Forklar hvilken sammenheng IS-kurva viser i en slik modell.',
+'Tegn PK-kurva i en figur. Forklar hva figuren viser.',
+'Forklar renteregelen.',
+'Dersom nordmenn opplever mindre økonomisk framtidsoptimisme, så kan dette gi seg utslag i mindre privat konsum, og økt sparing. Hvilke konsekvenser vil dette få for BNP, arbeidsledighet, inflasjon og styringsrenta. Bruk IS-, RR- og PK-kurvene til å forklara mekanismene.'
+]
+bank.filter(t=>t.year===2025).forEach((t,i)=>t.q=questions25[i])
+function showPaper(root,out,arr,b,test){
+const y=b.year,key=test?'draft':'text',flagKey=key+'Flag',groups=evaluateSet(arr).groups
+const one=s=>out.querySelector(s)
+root.querySelector('h1').hidden=true
+const heading=label(y)+(y===2025?' · SØK1010 · 20.05.2025':typeof y==='number'?' · MAK2000 · Bearbeidet':' · Egenlaget')
+out.innerHTML='<div id="examBar">'+link('exams','← Alle sett')+'<select aria-label="Gå til oppgave">'+arr.map(t=>'<option value="'+t.id+'">Oppgave '+t.part+'</option>').join('')+'</select><span id="count"></span><span id="clock"></span><button id="paperPrint">Skriv ut</button>'+(test?'<button class="primary" id="finish">Lever og se karakter</button>':link('progress?'+y,'Rett svar og se karakter','action primary'))+'</div><div class="paperSheet"><div class="paperHead"><b>'+heading+'</b><span>BOKMÅL</span></div><h2>Makroøkonomi</h2><p>'+groups.length+' oppgaver · 4 timer'+(y===2025?' · Godkjent kalkulator':'')+'</p><hr>'+groups.map(g=>{
+ const first=g.parts[0]
+ const context=startText[y+'-'+g.no]||first.context.split('\n').map((line,i)=>line.includes('=')&&first.context.includes('\n')?eq(i+1,line):line).join('<br>')
+ return '<section class="major"><h3>Oppgave '+g.no+' ('+g.max+' %)</h3><div>'+context+'</div>'+g.parts.map(t=>{
+ const letter=t.part.slice(g.no.length)
+ return '<div class="part" id="part-'+t.id+'"><div class="question"><b>'+(letter?letter+')':'')+'</b><div>'+(insert[t.id]?'<div class="beforeQ">'+insert[t.id]+'</div>':'')+t.q+'</div></div><div class="paperControls"><details class="response"><summary></summary><textarea aria-label="Svar på '+t.part+'" rows="5" placeholder="Skriv svaret ditt her …"></textarea><small></small></details><button class="flagIt" aria-label="Merk '+t.part+'"></button></div>'+(test?'':'<details class="solution"><summary>Løsningsforslag</summary><p>'+t.a+'</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button><span class="marked"></span>'+(t.graph?'<details class="draw"><summary>Lag grafer</summary><div></div></details>':'')+'</details>')+'</div>'
+ }).join('')+'</section>'
+}).join('')+'<div class="paperEnd">'+(test?'<button id="endSubmit" class="primary">Lever og se karakter</button>':link('progress?'+y,'Rett svar og se karakter','action primary'))+' <button id="missing">Neste ubesvarte</button></div></div>'
+const block=t=>one('#part-'+t.id)
+const remember=t=>{state[(test?'testlast':'last')+y]=t.id;one('select').value=t.id;save()}
+function jump(t){
+ const target=block(t)
+ remember(t)
+ const dest=t.part.endsWith('a')||t.part.length===1?target.closest('.major'):target
+ dest.scrollIntoView({block:'start'})
+}
+one('select').onchange=e=>jump(arr.find(t=>t.id===e.target.value))
+one('#paperPrint').onclick=()=>window.print()
+const answered=t=>!!state[t.id]?.[key]?.trim()
+function refresh(){
+ one('#count').textContent=arr.filter(answered).length+' / '+arr.length+' besvart'
+ one('#missing').hidden=arr.every(answered)
+}
+one('#missing').onclick=()=>{const t=arr.find(t=>!answered(t));if(t){jump(t);block(t).querySelector('.response').open=true}}
+for(const t of arr){
+ const item=state[t.id]??={},box=block(t),area=box.querySelector('textarea'),flag=box.querySelector('.flagIt')
+ area.value=item[key]||''
+ function paint(){
+ box.querySelector('.response summary').textContent=answered(t)?'✓ Svar '+t.part:'Skriv svar '+t.part
+ flag.textContent=item[flagKey]?'★ Merket':'☆ Merk'
+ flag.setAttribute('aria-pressed',!!item[flagKey])
+ if(!test)box.querySelector('.marked').textContent=({ok:' Mestret',retry:' I feilbanken'})[item.mark]||''
+ }
+ area.onfocus=()=>remember(t)
+ area.oninput=()=>{
+ if(test&&Date.now()>=test){area.value=item[key]||'';return}
+ item[key]=area.value
+ if(!test){delete item.credit;delete item.local;delete item.mark;delete state['submitted'+y]}
+ remember(t);paint();refresh();box.querySelector('small').textContent='Lagret lokalt'
+ }
+ flag.onclick=()=>{item[flagKey]=!item[flagKey];save();paint()}
+ if(!test){
+ if(item.previous){const old=document.createElement('details');old.innerHTML='<summary>Tidligere øvingssvar</summary><p></p>';old.querySelector('p').textContent=item.previous;area.after(old)}
+ box.querySelectorAll('[data-mark]').forEach(e=>e.onclick=()=>{item.mark=e.dataset.mark;save();paint()})
+ const draw=box.querySelector('.draw')
+ if(draw)draw.ontoggle=()=>{if(draw.open&&!draw.querySelector('div').childElementCount)graphLab(draw.querySelector('div'),t.graph)}
+ }
+ paint()
+}
+refresh();remember(b)
+if(b!==arr[0])requestAnimationFrame(()=>{if(out.contains(block(b))&&block(b))jump(b)})
+if(test){
+ const tick=()=>{const sec=Math.max(0,Math.ceil((test-Date.now())/1000));one('#clock').textContent=sec?Math.floor(sec/60)+' min '+sec%60+' s':'Tiden er ute';if(!sec)out.querySelectorAll('textarea').forEach(a=>a.disabled=true)}
+ tick();timer=setInterval(tick,1000)
+ one('#endSubmit').onclick=()=>one('#finish').click()
+out.querySelector('#finish').onclick=()=>{const missing=arr.filter(t=>!state[t.id]?.draft?.trim()).map(t=>t.part)
+if(!confirm((missing.length?'Ubesvart: '+missing.join(', ')+'. ':'Alle oppgaver er besvart. ')+'Avslutte prøven og vise løsningene? Tidligere øvingssvar vises under hvert svar.'))return
+for(const t of arr)state[t.id]={textFlag:state[t.id]?.draftFlag,text:state[t.id]?.draft||'',previous:state[t.id]?.text||state[t.id]?.previous||''}
+autoScore(arr);state['submitted'+y]=true;delete state.test[y];delete state['testlast'+y];save();location.hash='macro-progress?'+y}
+
+}
+}
 let timer
 function render(root,p,arg){
 clearInterval(timer)
@@ -368,54 +468,8 @@ out.querySelector('#begin').onclick=()=>{state.test??={};state.test[y]=Date.now(
 return
 }
 const test=p==='test'&&state.test?.[y],arr=bank.filter(t=>t.year===y),j=arr.indexOf(b)
-state[(test?'testlast':'last')+y]=b.id
-const item=state[b.id]??={},key=test?'draft':'text'
-save()
-out.innerHTML=link('exams','Velg eksamen')+' <select aria-label="Deloppgave">'+arr.map(t=>'<option value="'+t.id+'" '+(t===b?'selected':'')+'>'+t.part+' · '+t.title+'</option>').join('')+'</select><span id="clock"></span>'+card('<small>'+label(y)+' · '+(j+1)+' av '+arr.length+' · Hovedoppgaven teller '+b.weight+' %</small><h2>'+b.part+' · '+b.title+'</h2><p class="model">'+b.context+'</p><h3>'+b.q+'</h3><textarea aria-label="Ditt svar" rows="5" placeholder="Skriv med egne ord eller vis utregningen din …"></textarea><small id="saved"></small>'+(test?'<button id="finish">Lever og se karakter</button>':'<details id="answer"><summary>Vis løsningsforslag</summary><p>'+b.a+'</p><p>Har du med de samme faglige poengene? Ordvalg og rekkefølge kan variere.</p><button data-mark="retry">Øv igjen</button> <button data-mark="ok">Dette kan jeg</button></details><strong id="mark"></strong>')+(b.graph&&!test?'<details><summary>Lag grafer</summary><div id="inlineGraph"></div></details>':''))+'<div class="mbar">'+(j?link(p+'?'+arr[j-1].id,'Forrige'):'')+(arr[j+1]?link(p+'?'+arr[j+1].id,'Neste oppgave','action primary'):test?'':link('progress','Se progresjon'))+'</div>'
-root.querySelector('h1').textContent=test?'Prøveeksamen · '+label(y):'Makroøkonomi · '+label(y)
-if(!test)out.querySelector('.mbar').insertAdjacentHTML('beforebegin',link('progress?'+y,'Rett svar og se karakter'))
-const area=out.querySelector('textarea')
-area.value=item[key]||''
-const tools=document.createElement('div')
-tools.className='steps'
-tools.innerHTML='<div class="line"><strong id="answered"></strong><button id="flag" type="button"></button></div><progress max="'+arr.length+'"></progress><div class="tiles">'+arr.map(t=>link(p+'?'+t.id,t.part,'tile')).join('')+'</div><div class="line"><small>Grønn = besvart · ★ = se over</small><a id="skip">Neste ubesvarte →</a></div>'
-out.querySelector('.card').before(tools)
-const flag=tools.querySelector('#flag'),flagKey=key+'Flag'
-function refresh(){
-const done=t=>!!state[t.id]?.[key]?.trim()
-const n=arr.filter(done).length
-tools.querySelector('#answered').textContent=n+' av '+arr.length+' besvart'
-tools.querySelector('progress').value=n
-flag.textContent=item[flagKey]?'★ Fjern merking':'☆ Merk for gjennomgang'
-flag.setAttribute('aria-pressed',!!item[flagKey])
-tools.querySelectorAll('.tile').forEach((a,i)=>{
-const t=arr[i]; a.classList.toggle('done',done(t))
-if(i===j)a.setAttribute('aria-current','step')
-a.textContent=t.part+(state[t.id]?.[flagKey]?' ★':'')
-a.title=t.title+(done(t)?' · Besvart':' · Ubesvart')
-})
-const next=arr.slice(j+1).concat(arr.slice(0,j)).find(t=>!done(t)),skip=tools.querySelector('#skip')
-skip.hidden=!next
-if(next)skip.href='#macro-'+p+'?'+next.id
+return showPaper(root,out,arr,b,test)
 }
-flag.onclick=()=>{item[flagKey]=!item[flagKey];save();refresh()}
-refresh()
-area.addEventListener('input',()=>queueMicrotask(refresh))
-area.before(Object.assign(document.createElement('strong'),{textContent:'Ditt svar'}))
-
-area.oninput=()=>{item[key]=area.value;if(!test){delete item.mark;delete item.credit;delete item.feedback;delete item.aiCredit;delete item.local;delete state['submitted'+y]}save();out.querySelector('#saved').textContent='Lagret lokalt';if(!test)mark()};if(!test&&item.previous){const old=document.createElement('details');old.innerHTML='<summary>Tidligere øvingssvar</summary><p></p>';old.querySelector('p').textContent=item.previous;area.after(old)}
-out.querySelector('select').onchange=e=>location.hash='macro-'+p+'?'+e.target.value
-function mark(){out.querySelector('#mark').textContent=({ok:'Mestret',retry:'Lagt i feilbanken'})[item.mark]||''}
-if(test){
-const tick=()=>{const sec=Math.max(0,Math.ceil((test-Date.now())/1000));out.querySelector('#clock').textContent=sec?' · '+Math.floor(sec/60)+' min '+sec%60+' s igjen':' · Tiden er ute';area.disabled=!sec}
-tick();timer=setInterval(tick,1000)
-out.querySelector('#finish').onclick=()=>{const missing=arr.filter(t=>!state[t.id]?.draft?.trim()).map(t=>t.part)
-if(!confirm((missing.length?'Ubesvart: '+missing.join(', ')+'. ':'Alle oppgaver er besvart. ')+'Avslutte prøven og vise løsningene? Tidligere øvingssvar vises under hvert svar.'))return
-for(const t of arr)state[t.id]={textFlag:state[t.id]?.draftFlag,text:state[t.id]?.draft||'',previous:state[t.id]?.text||state[t.id]?.previous||''}
-autoScore(arr);state['submitted'+y]=true;delete state.test[y];delete state['testlast'+y];save();location.hash='macro-progress?'+y}
-}else{mark();out.querySelectorAll('[data-mark]').forEach(e=>e.onclick=()=>{item.mark=e.dataset.mark;if(item.mark==='retry'&&item.credit===100)delete item.credit;save();mark()})
-if(b.graph)graphLab(out.querySelector('#inlineGraph'),b.graph)}
-return}
 if(p==='cards'){
 const decks=[extra,...Object.values(topics)]
 let deck=0,queue

@@ -1,0 +1,12 @@
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Lokalt KI-klasserom</title>
+<style>body{max-width:740px;margin:5vh auto;padding:20px;font:17px/1.6 system-ui;background:#f8f6ee;color:#123c33}button,input,textarea,select,a{font:inherit;color:inherit}textarea,select{width:100%;box-sizing:border-box}button,input,textarea,select{border:1px solid #94aaa0;padding:10px;border-radius:6px;max-width:100%}button{background:#123c33;color:white;margin:8px 0;cursor:pointer}button:disabled{opacity:.55}label{display:block;margin-top:14px}#status{font-weight:bold}#open{font-size:22px}</style>
+<h1>KI-klasserom</h1><p>OpenMAIC · Lokal undervisning på norsk</p>
+<form id="auth"><label for="code">Tilgangskode fra den lokale installasjonen</label><input type="password" required id="code" autocomplete="off"> <button>Logg inn lokalt</button></form>
+<label for="req">Les gjennom og tilpass undervisningsplanen</label><textarea rows="11" maxlength="20000" id="req"></textarea>
+<section hidden id="panel"><p>Du kan <a href="/" target="_blank" rel="noopener">åpne OpenMAIC</a> og legge til egne filer i biblioteket. Bruk gjerne forelesningene i PDF-format.</p>
+<label for="upload">Legg til egne filer lokalt (PDF, TXT eller Markdown)</label><input type="file" id="upload" multiple accept=".pdf,.txt,.md"><small> Filene lagres i det lokale biblioteket ved oppstart av undervisning. Maks fem filer totalt.</small><label for="files">Valgfritt · velg opptil fem dokumenter</label><select multiple id="files"></select>
+<button id="refresh">Hent dokumenter på nytt</button>
+<button id="start">Lag undervisning lokalt</button></section>
+<p id="status" role="status"></p><a id="open" hidden>Åpne undervisningen →</a>
+<button id="resume" hidden>Sjekk forrige jobb</button>
+<script src="/eksamen-ki.js"></script></html>

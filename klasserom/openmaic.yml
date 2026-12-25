@@ -1,0 +1,13 @@
+providers:
+  lokal:
+    preset: openai-compatible
+    baseUrl: http://ollama:11434/v1
+    models: ["qwen3:8b"]
+slots:
+  llm: "lokal:qwen3:8b"
+  webSearch: null
+  image: null
+  video: null
+  tts: null
+lock: all
+allowUserKeys: false

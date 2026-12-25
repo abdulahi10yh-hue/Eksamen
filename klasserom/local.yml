@@ -1,0 +1,23 @@
+services:
+  openmaic:
+    volumes:
+      - ./openmaic.yml:/app/openmaic.yml:ro
+    environment:
+      ALLOW_LOCAL_NETWORKS: "true"
+      OWNER_SINGLE_USER: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+  ollama:
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_CONTEXT_LENGTH: "16384"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - models:/root/.ollama
+volumes:
+  models: {}

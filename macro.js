@@ -490,6 +490,6 @@ out.innerHTML=(p==='history'?'<p>Alle tre USN-settene har Keynes og grafisk anal
 if(p==='formulas'){out.innerHTML=card('BNP · Y = C + I + G + X − Q<br>Handelsbalanse · NX = X − Q<br>Produksjonsgap · (Y − Yⁿ) / Yⁿ<br>Realrente · r ≈ i − πᵉ<br>Åpen økonomi med fast skatt · ΔY = ΔG / (1 − c + a) når bare G endres<br>Lukket økonomi med endogene investeringer · m = 1 / (1 − c₁ − b₁)<br>Phillipskurven · π = πᵉ + β(Y − Yⁿ)/Yⁿ + zπ<br>Renteregel · '+rr+'<br>Kvantitetslikningen · MV = PY');return}
 out.innerHTML=p==='sources'?card('Sett A, B og C er egenlagde øvingssett med samme vekting som henholdsvis 2025, 2024 og 2023. De er ikke offisielle eksamener.<p>Universitetet i Sørøst-Norge · MAK2000 våren 2023 og 2024, SØK1010 våren 2025. Oppgaver og løsningsforslag er bearbeidet fra eksamenssettene og sensorveiledningene.<p>Forelesninger 1–6 og 8–12 · Introduksjon, nasjonalregnskap, samlet tilbud og etterspørsel, enkel og utvidet Keynes-modell, arbeidsmarked, pengepolitikk, IS–RR–PK, penger og valuta.</p>'):extra.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')
 }
-window.Macro={render,nav,bank,summary,stop:()=>clearInterval(timer)}
+window.Macro={render,nav,bank,summary,localGrade,stop:()=>clearInterval(timer)}
 })()
 

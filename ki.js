@@ -20,7 +20,7 @@ function inference(){
    }
    postMessage({working:true})
    stream=new lib.TextStreamer(generate.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:text=>postMessage({text})})
-   const result=await generate(data,{max_new_tokens:140,do_sample:false,repetition_penalty:1.13,return_full_text:false,streamer:stream})
+   const result=await generate(data,{max_new_tokens:90,no_repeat_ngram_size:3,do_sample:false,repetition_penalty:1.13,return_full_text:false,streamer:stream})
    const value=result[0].generated_text
    postMessage({done:true,answer:typeof value==='string'?value:value.at(-1)?.content})
   }catch(e){postMessage({error:e.message||'Ukjent feil'})}
@@ -41,8 +41,10 @@ Room.route=function(k,root,nav){
  <div class="ki-grid"><label>Oppgavesett<select id="ks"></select></label><label>Deloppgave<select id="kq"></select></label></div>
  <p id="kc"></p><h2 id="kp"></h2>
  <label>Ditt svar eller spørsmål<textarea id="ka" maxlength="900" rows="4" placeholder="Forklar med egne ord, eller skriv hva du står fast på …"></textarea></label>
- <div class="launch"><button class="action primary" id="kf">Gi tilbakemelding</button><button id="kh">Gi et hint</button><button id="ke">Forklar oppgaven</button><button hidden id="kx">Stopp</button></div>
- <p id="ksize">Første KI-svar laster ned ca. 550 MB fra Hugging Face og jsDelivr. Bruk gjerne Wi-Fi. Modellen kjører på prosessoren i nettleseren. Svarene dine sendes ikke til en KI-tjeneste.</p>
+ <button class="action primary" id="quick">Sjekk svar uten KI</button>
+ <p id="feedback" role="status"></p><p><strong>Eksperimentell KI</strong> · Kan bruke flere minutter og gi svake svar på norsk.</p>
+ <div class="launch"><button id="kf">KI-tilbakemelding</button><button id="kh">KI-hint</button><button id="ke">KI-forklaring</button><button hidden id="kx">Stopp</button></div>
+ <p id="ksize">KI kan laste ned ca. 550 MB fra Hugging Face og jsDelivr. Bruk gjerne Wi-Fi. Modellen kjører på prosessoren i nettleseren. Svarene dine sendes ikke til en KI-tjeneste.</p>
  <p id="kst" role="status"></p><progress hidden id="kbar"></progress>
  <div id="kr" hidden><strong>KI-svar · Qwen2.5 0.5B</strong><pre id="ko"></pre><small>Modellen kan feile. Sjekk særlig tall og årsakssammenhenger.</small></div>
  <details id="kl"><summary>Sjekk løsningsforslaget</summary><pre id="kv"></pre></details>
@@ -51,7 +53,7 @@ Room.route=function(k,root,nav){
  let worker,job,timer,rows
  const note=s=>$('kst').textContent=s
  function busy(b){
-  for(const id of ['ks','kq','ka','kf','kh','ke'])$(id).disabled=b
+  for(const id of ['ks','kq','ka','quick','kf','kh','ke'])$(id).disabled=b
   $('kx').hidden=$('kbar').hidden=!b
   clearTimeout(timer)
   if(b)timer=setTimeout(()=>fail('Tidsavbrudd. Prøv igjen med andre faner lukket.'),600000)
@@ -65,7 +67,7 @@ Room.route=function(k,root,nav){
   $('kc').textContent=job.context
   $('kp').textContent=job.q
   $('kv').textContent=job.a
-  $('ka').value=$('ko').textContent=''
+  $('feedback').textContent=$('ka').value=$('ko').textContent=''
   $('kl').open=false;$('kr').hidden=true;note('')
  }
  function list(){
@@ -75,6 +77,12 @@ Room.route=function(k,root,nav){
  }
  sets.replaceChildren(...[...new Set(bank.map(b=>b.year))].map(y=>new Option((typeof y==='number'?'Eksamen ':'Øvingssett ')+y,y)))
  sets.onchange=list;qs.onchange=choose;list()
+ $('ka').oninput=()=>{$('feedback').textContent='';$('kr').hidden=true;note('')}
+ $('quick').onclick=()=>{
+  const a=$('ka').value.trim()
+  $('feedback').textContent=a?'Regelbasert sjekk av tekst og tall. '+Macro.localGrade(job,a).note:'Skriv et svar først.'
+ }
+ const repeats=s=>/(?:\b[\p{L}]{4,}\b[\s,.]*)/u.test(s)&&/([\p{L}]{4,})(?:[,\s.]+\1){2}/iu.test(s)
  function ask(action){
   const answer=$('ka').value.trim()
   if(action==='kf'&&!answer){note('Skriv et svar først, eller be om et hint.');$('ka').focus();return}
@@ -89,11 +97,14 @@ Room.route=function(k,root,nav){
     worker.onmessage=({data:d})=>{
      if(d.error){fail('Kunne ikke kjøre modellen. Sjekk nett og ledig minne. '+d.error.slice(0,160));return}
      if(d.mb!=null)note(d.mb>=512?'Starter modellen på prosessoren …':'Henter modellen … '+d.mb+' av 512 MB')
-     if(d.working)note('Tenker på norsk … Dette kan ta litt tid.')
-     if(d.text){$('kr').hidden=false;$('ko').textContent+=d.text}
+     if(d.working)note('Lager et svar … Dette kan ta litt tid.')
+     if(d.text){
+      $('ko').textContent+=d.text
+      if(repeats($('ko').textContent)){fail('KI gjentok seg. Bruk sjekk uten KI eller åpne løsningsforslaget.');return}
+     }
      if(d.done){
       busy(false)
-      if(!d.answer?.trim()){fail('Modellen ga et tomt svar. Prøv igjen.');return}
+      if(!d.answer?.trim()||repeats(d.answer)||!/(^|\s)(er|en|et|som|å|det|kan|fordi|hva|hvordan|vil|hvis|når|hvorfor|med|i|på|og|hvilken|hvilke|hvilket|du)\s/i.test(d.answer)){fail('Kunne ikke bekrefte et brukbart svar på norsk. Se løsningsforslaget.');return}
       $('kr').hidden=false;$('ko').textContent=d.answer.trim()
       note('Ferdig. Sammenlign med løsningsforslaget under.')
      }

@@ -5,7 +5,7 @@ let dispose
 // The model runs in an isolated worker, including when opened from a ZIP extract.
 function inference(){
  let generate,stream,lib
- onmessage=async ({data})=>{
+ self.onmessage=async ({data})=>{
   try{
    if(!generate){
     lib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
@@ -25,6 +25,7 @@ function inference(){
    postMessage({done:true,answer:typeof value==='string'?value:value.at(-1)?.content})
   }catch(e){postMessage({error:e.message||'Ukjent feil'})}
  }
+ postMessage({ready:true})
 }
 Room.route=function(k,root,nav){
  dispose?.()
@@ -58,7 +59,9 @@ Room.route=function(k,root,nav){
   clearTimeout(timer)
   if(b)timer=setTimeout(()=>fail('Tidsavbrudd. Prøv igjen med andre faner lukket.'),600000)
  }
- function stop(){clearTimeout(timer);worker?.terminate();worker=null}
+ let link,boot
+ function release(){clearTimeout(boot);if(link)URL.revokeObjectURL(link);link=null}
+ function stop(){clearTimeout(timer);worker?.terminate();worker=null;release()}
  dispose=()=>{stop();dispose=null}
  function fail(reason){stop();busy(false);note(reason);$('kr').hidden=true}
  $('kx').onclick=()=>fail('Stoppet. Du kan fortsatt bruke løsningsforslaget.')
@@ -80,10 +83,14 @@ Room.route=function(k,root,nav){
  $('ka').oninput=()=>{$('feedback').textContent='';$('kr').hidden=true;note('')}
  $('quick').onclick=()=>{
   const a=$('ka').value.trim()
+  if(job.id==='2025-1a'&&/lavere|høyere|større|mindre/i.test(a)&&!/voks|vekst|øker|stiger/i.test(a)){
+   $('feedback').textContent='Faglig hint uten KI · Du sammenligner nivåene. Oppgaven spør om veksten. Hvis faktisk BNP øker fra 90 til 95 og potensielt BNP fra 100 til 102, hvilket vokser raskest? Hvilket ligger fortsatt lavest?'
+   return
+  }
   $('feedback').textContent=a?'Regelbasert sjekk av tekst og tall. '+Macro.localGrade(job,a).note:'Skriv et svar først.'
  }
  const repeats=s=>/(?:\b[\p{L}]{4,}\b[\s,.]*)/u.test(s)&&/([\p{L}]{4,})(?:[,\s.]+\1){2}/iu.test(s)
- function ask(action){
+ function ask(action,retry=false){
   const answer=$('ka').value.trim()
   if(action==='kf'&&!answer){note('Skriv et svar først, eller be om et hint.');$('ka').focus();return}
   const instruction={kf:'Vurder svaret faglig. Godta egne formuleringer. Nevn ett konkret punkt og still ett oppfølgingsspørsmål. Ikke gi karakter.',kh:'Gi ett lite hint som et spørsmål. Ikke avslør svaret.',ke:'Forklar løsningen i to korte trinn med en enkel begrunnelse.'}[action]
@@ -91,10 +98,20 @@ Room.route=function(k,root,nav){
   note(worker?'Leser oppgaven …':'Henter modellen fra nett eller lokal hurtigbuffer …')
   try{
    if(!worker){
-    const url=URL.createObjectURL(new Blob(['('+inference.toString()+')()'],{type:'text/javascript'}))
-    worker=new Worker(url,{type:'module'});URL.revokeObjectURL(url)
-    worker.onerror=()=>fail('Nettleseren kunne ikke starte KI. Prøv oppdatert Chrome eller Edge.')
+    link=URL.createObjectURL(new Blob(['('+inference.toString()+')()'],{type:'text/javascript'}))
+    let ready=false
+    function startupError(reason){
+     if(!ready&&!retry){stop();ask(action,true);return}
+     fail((ready?'KI stoppet under kjøring. ':'Kunne ikke starte nettleserens KI-prosess. ')+reason+' Du kan bruke «Sjekk svar uten KI».')
+    }
+    const type=(location.protocol==='file:')!==retry?'classic':'module'
+    try{worker=new Worker(link,{type})}catch(e){startupError(e.message);return}
+    const current=worker
+    boot=setTimeout(()=>startupError('Ingen respons etter 15 sekunder.'),15000)
+    worker.onerror=e=>{if(worker===current)startupError(e.message||'Nettleseren oppga ingen feildetaljer.')}
     worker.onmessage=({data:d})=>{
+     if(worker!==current)return
+     if(d.ready){ready=true;release();note('Nettleseren er klar. Henter KI-modellen …');return}
      if(d.error){fail('Kunne ikke kjøre modellen. Sjekk nett og ledig minne. '+d.error.slice(0,160));return}
      if(d.mb!=null)note(d.mb>=512?'Starter modellen på prosessoren …':'Henter modellen … '+d.mb+' av 512 MB')
      if(d.working)note('Lager et svar … Dette kan ta litt tid.')
